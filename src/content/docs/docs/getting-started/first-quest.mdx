@@ -17,7 +17,7 @@ When creating a quest, you choose a type:
 
 **Review** -- Checks out a pull request into a worktree and sends the agent your review prompt (by default `/review <number>`). Use this to get AI-assisted code review on open PRs.
 
-**Terminal** -- Creates a worktree as Worktree does, but opens your login shell there instead of an agent, for work you do by hand. Offered for git repositories.
+**Terminal** -- Creates a worktree as Worktree does, but opens your login shell there instead of an agent, for work you do by hand. In a plain directory project, Home included, it opens the shell in the project folder (**Shell in this folder**).
 
 See [Quest Types](/get-sidequest/docs/guides/quest-types/) for the full comparison.
 
@@ -38,9 +38,9 @@ The dialog has more options when you need them:
 - **GitHub Issues** -- pick open issues to use as the prompt. With several selected, choose **One quest per issue** or **One quest for all selected issues**.
 - **Add other projects for context** -- list other projects (or any directory via **Browse directory...**) the agent should read for context.
 - **Attach** -- attach images, PDFs, text, Markdown or JSON files. Pasting an image into the prompt attaches it too.
-- **/** in the prompt -- autocompletes your Claude Code skills, commands and agents. Enter inserts `/name` (or `@name` for agents).
+- **/** in the prompt -- lists the selected agent's own commands: for Claude Code, its built-in commands, skills, commands and agents, as the installed CLI reports them; for the other agents, their built-in commands. Built-ins are offered only when `/` starts the prompt. Enter inserts `/name` (or `@name` for agents). A prompt that starts with a command runs it when the quest launches, with [some limits](/get-sidequest/docs/guides/agents-and-models/#slash-commands-in-the-prompt) on agents other than Claude Code.
 - **Agent** -- Claude Code, Gemini CLI, Codex CLI, Copilot CLI, OpenCode, or **Shell** for a plain terminal (the prompt becomes an optional **Name** and agent-only options hide). For a shell in a new worktree, pick the **Terminal** type instead; it hides **Agent**.
-- **Claude account** -- shown once you have added a [profile](/get-sidequest/docs/guides/agents-and-models/#claude-account-profiles).
+- **Account profile** -- shown once you have added a [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) for the selected agent (Claude Code or Codex).
 - **Supervisor** -- preset to the project's default supervisor, if one is set; hand the quest to a [supervisor](/get-sidequest/docs/guides/supervisors/) that answers its prompts and pulls it from the queue.
 - **Advanced** -- a **Token budget** that stops a Claude Code Worktree or Review quest at the next turn boundary once it has used that many tokens, and **Model** and **Effort** to override the smart router's choice. See [Agents and Models](/get-sidequest/docs/guides/agents-and-models/).
 
@@ -72,11 +72,15 @@ Each card shows the title, then one status line prefixed with how long the quest
 |--------|---------|
 | **Working** (green, pulsing) | The agent's process is busy right now |
 | **Idle** | The session is alive but quiet |
-| **Needs attention** (orange) | The agent stopped and is waiting for you (requires the Claude Code hook from Settings > Notifications) |
+| **Needs attention** (orange) | The agent stopped and is waiting for you (requires the Claude Code hook from Settings > Notifications), or it stalled (see below). Hover the status to read why, when Sidequest gave a reason |
 | **Ready to close** | The quest's pull request has been merged |
 | **Stale** | No activity for a long while |
 
-On the right you may see a robot (supervised -- click it to open the supervisor board), a route (a step of a [Saga](/get-sidequest/docs/guides/sagas/) -- click it to open the run), a clock (spawned by a recurring quest from before Sagas), a server (runs on a remote machine), the type glyph (branch for Current Branch, eye for Review), GitHub issue and PR badges, and `+added −removed` line counts for Worktree quests. Hover a card to read its full prompt; double-click the title to rename it.
+After the status, a Claude Code quest on this machine shows its **context gauge**: how full its context window is ("unknown" until Claude's next reply after a launch or resume), and, when it sits idle with 200k or more tokens of context, about how many minutes until Claude compacts it unless you reply. The gauge turns amber at 75% or under 10 minutes to compaction.
+
+Sidequest also flags a local Claude Code quest as **Needs attention** on its own when its agent shows working with no new output for 10 minutes (tool runs don't count), or stopped on an API error it gave up retrying. The reason quotes its screen, and its [supervisor](/get-sidequest/docs/guides/supervisors/) gets one notice.
+
+On the right you may see the supervisor's icon (supervised -- click it to open the supervisor board), a route (a step of a [Saga](/get-sidequest/docs/guides/sagas/) -- click it to open the run), a clock (spawned by a recurring quest from before Sagas), a server (runs on a remote machine), the type glyph (branch for Current Branch, eye for Review), GitHub issue and PR badges, and `+added −removed` line counts for Worktree quests. Hide any of these except the clock, or the age, state or context gauge, in [Settings > Appearance > Quest Cards](/get-sidequest/docs/guides/settings/#quest-cards). Hover a card to read its full prompt; double-click the title to rename it.
 
 ### Working With the Terminal
 

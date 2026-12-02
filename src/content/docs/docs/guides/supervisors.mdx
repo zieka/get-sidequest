@@ -46,7 +46,7 @@ A quest belongs to at most one supervisor, and Shell quests can't have one. To t
 
 **Move to Backlog** on a supervised quest holds it: it stays in **Up next**, marked **Held**, and is not pulled again until you edit or start it. `sidequest quest backlog` does the same from a terminal; `sidequest quest hold` holds a quest already in the backlog, and `release` lets it be pulled again.
 
-Quest cards show a small robot when they are supervised; click it to open the board scrolled to that quest.
+Quest cards show the supervisor's icon when they are supervised (a small robot unless you picked another [appearance](#rules)); click it to open the board scrolled to that quest.
 
 ## What a supervisor does
 
@@ -64,6 +64,7 @@ On each pass the supervisor reads the terminal of each of its active quests and:
 
 - **Answers prompts** -- permission requests, "(Recommended)" choices, yes/no confirmations and small design questions, so quests keep moving. It then clears the quest's attention flag.
 - **Escalates** -- destructive git operations, merges to main, deleting worktrees, anything involving secrets, external side effects or notable cost are left alone with the quest marked **Needs attention**, and the reason is logged in the supervisor's own terminal.
+- **Hears about stalls** -- when Sidequest flags one of its Claude Code quests as [stalled](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards) (no output for 10 minutes, or stopped on an API error), the supervisor gets one message saying so and reads the screen. A provider error isn't the quest's to fix, so it leaves the flag on and reports it.
 - **Closes quests** -- when **Close completed quests** is on and a quest meets your criteria, the supervisor completes it (it may check `gh pr list` and CI first).
 - **Watches child supervisors** -- see [Reporting lines](#reporting-lines).
 - **Keeps notes** -- reads its notes file at the start of each loop and appends what it handled and learned at the end, so a restart or context compaction does not make it redo work.
@@ -85,6 +86,7 @@ Click the gear on a sheet to open its rules. The grid fades out and that supervi
 
 | Option | Default | Description |
 |--------|---------|-------------|
+| **Appearance** | Classic | At the top, beside its portrait: **Classic** (the robot) or one of ten characters -- Questkeeper, Astral Owl, Moss Golem, Neon Navigator, Clockwork Curator, Lantern Wisp, Coral Diver, Frost Fox, Ember Smith, Mushroom Scout. A character's icon replaces the robot on the sheet's header and its quests' cards, faded while the supervisor is stopped |
 | **Name** | "New supervisor" | Click the name on the sheet or in the editor to edit it inline |
 | **Reports to** | None | Another supervisor that watches this one's session (editable while running) |
 | **Agent** | Claude Code | Claude Code, Codex CLI, Copilot CLI or OpenCode. Changing it resets **Model** to Auto |

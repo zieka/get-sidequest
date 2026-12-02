@@ -37,9 +37,9 @@ Each Saga is a card showing:
 - how it starts (hover a schedule for the next run). **Not starting** means its trigger is failing;
 - its last run (**Never run**, **Running for…**, **Succeeded…**, **Failed…**, **Canceled…**, or **N runs in flight**);
 - an on/off switch, for a published Saga that starts on a schedule or an event;
-- **Run** (the play button) and **More**, with **Choose cover art** and **Delete**.
+- **Run** (the play button) and **More**, with **Choose cover art**, [export](#export-and-import) and **Delete**.
 
-Above the cards are **Search Sagas**, **Group by** (**Trigger** or **Color**; your choice is kept), a **Projects** filter (**All projects**, one project, or **No project yet**), [**Describe a Saga**](#describe-a-saga) and **New Saga** (**New Saga in** _project_ while filtered).
+Above the cards are **Search Sagas**, **Group by** (**Trigger** or **Color**; your choice is kept), a **Projects** filter (**All projects**, one project, or **No project yet**), [**Describe a Saga**](#describe-a-saga), [**Import**](#export-and-import) and **New Saga** (**New Saga in** _project_ while filtered).
 
 Deleting a Saga removes its versions and run history. Quests its runs started stay on the board.
 
@@ -53,22 +53,34 @@ Deleting a Saga removes its versions and run history. Quests its runs started st
 - Hover a card to see its actions and a **+** on each exit; **+** adds the next step, already wired. Drag from an exit to another card to wire it by hand.
 - Each card edits its everyday settings in place. Its actions include **Duplicate step** and **Advanced settings**, which opens the rest in the side panel.
 - With no step selected, the side panel shows **Saga settings**: **Description**, **Outputs**, **Projects** and **Supervisors** (which supervisor fills each supervisor card on this machine -- not part of the Saga itself) and **Versions**. Each project or supervisor the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
-- The header shows **No issues** or **N issues** (click one to select its step), then **Runs**, **Publish** and **Run**. A Saga with errors can't be run or published.
+- The header shows **No issues** or **N issues** (click one to select its step), then **Runs**, **Export JSON**, **Publish** and **Run**. A Saga with errors can't be run or published.
+- A [chat](#chat-with-an-agent) under the graph changes the Saga as you ask.
 
 A Saga has one Start and at least one End. Its graph can't contain a loop.
 
-### Describe a Saga
+### Chat with an agent
 
-**Describe a Saga** builds the draft from words instead of a blank graph. Say what it should do, pick a **Project**, and click **Build it**:
+Under the graph, type what to change in **Ask an agent to change this Saga** and click **Send**. An agent works on the open Saga in a terminal there:
 
-- Sidequest creates the Saga with that project in its `project` slot, and starts an active Current Branch quest there, **Build Saga: …**, on your default agent and this machine.
-- The agent reads `sidequest saga format`, asks up to three short questions if your description leaves something open, then writes the draft with `sidequest saga edit` until it has no errors.
-- The editor opens on the new Saga with a notice. **Open quest** goes to the builder's quest, where you answer its questions. Each draft the agent saves appears in the editor as it lands.
-- The agent doesn't publish or run the Saga. A step that needs another project gets its own slot, and the agent tells you to fill it.
+- It reads `sidequest saga format`, asks up to three short questions if your ask leaves something open, then writes the draft with `sidequest saga edit` until it has no errors. The graph shows each draft it saves as it lands.
+- It doesn't publish, run or delete the Saga.
+- It is your default agent from Settings, but not a quest: it runs in its own tmux session, one per Saga, in the checkout of the Saga's first project slot on this machine (told to write nothing there), else in `~/.sidequest/saga-chat/`. A Shell default, or Codex with **Approve for Me**, can't run it.
+- It keeps running when you close the editor, and reattaches when you open it again. **Hide chat** folds the pane; **End chat** stops the agent. Once it has ended, **New chat** clears the pane so you can ask again. Deleting the Saga ends its chat.
 
 :::caution
-The editor and the agent save the same draft: the later save wins. Let the agent finish before you edit.
+Each save the agent makes replaces the whole draft, edits made in the editor meanwhile included, and the reverse. Let the agent finish before you edit.
 :::
+
+### Describe a Saga
+
+**Describe a Saga** builds the draft from words instead of a blank graph. Say what it should do, pick a **Project**, and click **Build it**. Sidequest creates the Saga with that project in its `project` slot and opens the editor with its [chat](#chat-with-an-agent) already working on your description; answer the agent's questions there.
+
+The agent doesn't publish or run the Saga. A step that needs another project gets its own slot, and the agent tells you to fill it.
+
+### Export and import
+
+- **Export JSON** in the editor header saves the draft (as it is now, unpublished changes included) or any published version to a JSON file. A card's **More** menu exports its draft or newest version.
+- **Import** above the list adds a Saga from an exported file. If you already have the Saga the file names, Sidequest asks first: **Replace draft** replaces only its draft; published versions and run history stay.
 
 ### Steps
 

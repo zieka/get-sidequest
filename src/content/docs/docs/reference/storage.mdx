@@ -3,7 +3,7 @@ title: Data and Storage
 description: Where Sidequest keeps its database, worktrees, journals, handoffs, profiles and other files, and what cleans them up.
 ---
 
-Everything Sidequest stores lives on your machine, except the checkout and attachments of a quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/), which live there. There are no accounts and nothing is uploaded. Agents talk to their own providers; Sidequest itself only reaches out to GitHub (through `gh`), your `origin` remote (`git fetch` before a new quest's worktree), your remote machines, its release feed for updates, and a public pricing file for the cost estimator.
+Everything Sidequest stores lives on your machine, except the checkout and attachments of a quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/), which live there. There are no accounts and nothing is uploaded. Agents talk to their own providers; Sidequest itself only reaches out to GitHub (through `gh`), your `origin` remote (`git fetch` before a new quest's worktree), your remote machines, its release feed for updates, the npm registry, Homebrew and Claude Code's release bucket to check agent CLI versions, and a public pricing file for the cost estimator.
 
 ## The database
 
@@ -32,6 +32,8 @@ Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced
 | `handoffs/` | Handoff summaries | Handoff Retention |
 | `council/<quest-id>.md` | Council briefings | Removed when the council session is cleaned up |
 | `profiles/<name>/` | One Claude Code config directory per profile | Deleting the profile |
+| `codex-profiles/<name>/` | One Codex home (`CODEX_HOME`) per profile | Deleting the profile |
+| `saga-chat/` | Working directory of a [Saga chat](/get-sidequest/docs/guides/sagas/#chat-with-an-agent) whose Saga has no project on this machine | You |
 | `bin/` | `sidequest` and `sidequest-journal` CLIs | Refreshed every launch |
 | `skills/sidequest-supervisor.md` | Supervisor standing instructions | Rewritten every launch |
 | `supervisor-state/<supervisor-id>/` | A supervisor's `notes.md` (what it handled and learned) and any message it failed to deliver to a quest twice | You |
@@ -47,7 +49,7 @@ Sidequest also writes two Claude Code skills to `~/.claude/skills/sidequest/` an
 
 ## tmux sessions
 
-Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, `sq-supervisor-<supervisor-id>`, `sq-council-<quest-id>` and `sq-profile-login-<profile-id>`. They outlive the app; **Settings > Storage > Orphaned Tmux Sessions** lists any that no longer belong to a quest or supervisor. See [Tmux Configuration](/get-sidequest/docs/advanced/tmux/).
+Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, `sq-supervisor-<supervisor-id>`, `sq-council-<quest-id>`, `sq-saga-<saga-id>` (a [Saga chat](/get-sidequest/docs/guides/sagas/#chat-with-an-agent)) and `sq-profile-login-<profile-id>`. They outlive the app; **Settings > Storage > Orphaned Tmux Sessions** lists any that no longer belong to a quest, supervisor or Saga. See [Tmux Configuration](/get-sidequest/docs/advanced/tmux/).
 
 ## What runs on a schedule
 
@@ -63,9 +65,10 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 | Supervisor watcher (auto-start, auto-stop, queue pulling) | Every 5 seconds while the window is visible; queue pulls every 30 seconds |
 | GitHub badge refresh | Every 60 seconds |
 | Update check | At launch |
+| Agent CLI update check | A minute after launch, then hourly, at most once a day |
 
 ## Backing up and moving machines
 
 - **Export Settings** (bottom of the Settings sidebar) captures preferences but not quests.
 - Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
-- Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude`.
+- Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude` and `~/.sidequest/codex-profiles/` like `~/.codex`.

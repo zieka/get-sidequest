@@ -60,7 +60,7 @@ Creates a quest in the **backlog** unless `--active` is given. It takes every op
 | `--base-branch`, `--plan` | `changes` only |
 | `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `gemini-cli`, `opencode` or `shell`. Default: the default agent setting |
 | `--model`, `--effort` | Overrides, as in the dialog |
-| `--account` | `claude-code` only: the Claude account. Default: the project's |
+| `--account` | `claude-code` or `codex-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent |
 | `--run-on REMOTE` | A remote's id or name, or `local`. Default: the project's, else the workspace's, else this machine |
 | `--token-budget N` | Stop the session at the first turn end past N tokens (`claude-code` Worktree and Review quests) |
 | `--supervisor` / `--no-supervisor` | Hand it to a supervisor, or skip the project's default one. The output says when the default was used |
@@ -216,7 +216,7 @@ sidequest workspace remove W [--dry-run] [--force]
 |----------------------|-------|
 | `--setup-command` | Runs in each new worktree before the agent starts |
 | `--review-template`, `--launch-template`, `--sound`, `--run-on` | Also on `workspace set`, which its projects inherit. `--launch-template none` turns the workspace's off; `--run-on local` keeps the project on this machine |
-| `--supervisor`, `--account`, `--context` | Copied onto each new quest |
+| `--supervisor`, `--account`, `--context` | Copied onto each new quest (`--account` only onto quests running that profile's agent) |
 | `--unset SETTING` | Repeatable: `setup-command`, `review-template`, `launch-template`, `sound`, `supervisor`, `account`, `context`, `run-on` |
 
 `remove` deletes every quest of the project as `quest delete` does; the directory, its journal and the quests' branches stay on disk. It refuses work that would be lost unless `--force`; `--dry-run` shows what would go.
@@ -260,15 +260,15 @@ sidequest remote forget-machine QUEST [--force]
 
 `check` reaches the machine and lists which of tmux, git and the agent CLIs it has. `delete` is refused while a quest has a machine on the remote. When `quest complete`, `backlog` or `delete` fails because a machine won't stop, `forget-machine` names it and the commands to stop it by hand; `--force` makes Sidequest forget it, and the machine may keep running and costing money. See [Remote Machines](/get-sidequest/docs/advanced/remote-machines/).
 
-### Claude accounts
+### Account profiles
 
 ```
 sidequest account list
-sidequest account add NAME
+sidequest account add NAME [--agent claude-code|codex-cli]
 sidequest account login | status | delete ACCOUNT
 ```
 
-Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks Claude Code who the account is and records it. `delete` removes the account's config directory, credentials and conversations; its quests and projects fall back to the default account.
+`add` makes a Claude Code profile unless `--agent codex-cli` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code, as whom) and records it. `delete` removes the profile's directory, credentials and conversations; its quests and projects fall back to the default account.
 
 ### Usage, routing rules and the Stop hook
 
@@ -279,7 +279,7 @@ sidequest router show | set FILE | reset
 sidequest hook status | install | uninstall
 ```
 
-`usage` reads Claude Code transcripts for tokens by project, model, tool and skill; cost estimates stay in the [Usage Dashboard](/get-sidequest/docs/guides/usage-dashboard/). `router` prints, replaces (`-` for stdin) or resets the [router rules](/get-sidequest/docs/advanced/router-rules/). `hook` checks or installs the Claude Code Stop hook for `~/.claude` and every Claude account.
+`usage` reads Claude Code transcripts for tokens by project, model, tool and skill; cost estimates stay in the [Usage Dashboard](/get-sidequest/docs/guides/usage-dashboard/). `router` prints, replaces (`-` for stdin) or resets the [router rules](/get-sidequest/docs/advanced/router-rules/). `hook` checks or installs the Claude Code Stop hook for `~/.claude` and every Claude Code profile.
 
 ### Disk cleanup
 
@@ -374,4 +374,4 @@ The `sidequest-journal` skill tells Claude Code to search before any deep invest
 
 ## Startup context
 
-Besides the CLIs, each Claude Code quest receives a **quest context** block at the start of its session, delivered through a `SessionStart` hook so it is re-injected after `/clear` and `/compact`. It lists up to three journal entries matched to the quest title, the context projects to read, and any attached files. The block is written to `~/.sidequest/quest-context/<quest-id>.json` (copied to the machine for a remote quest) and shown in gray above the prompt in the terminal. Other agents receive the same text as a prefix to their prompt.
+Besides the CLIs, each Claude Code quest receives a **quest context** block at the start of its session, delivered through a `SessionStart` hook so it is re-injected after `/clear` and `/compact`. It lists up to three journal entries matched to the quest title, the context projects to read, and any attached files. The block is written to `~/.sidequest/quest-context/<quest-id>.json` (copied to the machine for a remote quest) and shown in gray above the prompt in the terminal. Other agents receive the same text as a prefix to their prompt; after a leading [slash command](/get-sidequest/docs/guides/agents-and-models/#slash-commands-in-the-prompt) it follows the command, and Codex and OpenCode get none.

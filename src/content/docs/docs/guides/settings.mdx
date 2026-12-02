@@ -51,6 +51,10 @@ Defaults for the [Changes panel](/get-sidequest/docs/guides/changes-panel/):
 - **Font Size** -- 9--24, default 13. This is the base size before zoom (**Cmd+=** / **Cmd+-**).
 - **Font Weight** -- Light, Regular (default), Medium, Semibold or Bold. A sample line previews the result.
 
+### Quest Cards
+
+Switches for what quest cards show, all on by default, under a sample card that previews the result: **State** (Working, Idle, Stale and the like; **Needs attention** always shows), **Age**, **Context Gauge**, **Supervisor**, **Saga Step**, **Remote Machine**, **Quest Type**, **GitHub Issue**, **Pull Request** and **Line Changes**. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
+
 Light, dark and system themes are switched from the sun/moon button in the group at the right of the bottom toolbar, not from this page. The embedded terminal always uses a dark palette.
 
 ## Agent
@@ -59,9 +63,9 @@ Light, dark and system themes are switched from the sun/moon button in the group
 
 The agent new quests use unless you pick another one in the Create Quest dialog: Claude Code (default), Gemini CLI, Codex CLI, Copilot CLI or OpenCode.
 
-### Claude Profiles
+### Agent Profiles
 
-Separate Claude accounts, each with its own configuration directory. Type a **Profile name** and click **Add profile** to log in through an embedded terminal. Each row shows the account's email and plan with **Log in** / **Switch account**, **Refresh** and **Delete**. See [Claude account profiles](/get-sidequest/docs/guides/agents-and-models/#claude-account-profiles).
+Separate Claude Code and Codex accounts, each with its own directory. Pick the agent, type a **Profile name** and click **Add profile** to log in through an embedded terminal. Each row shows the agent and the account's email and plan (a Codex profile shows **ChatGPT** or **Signed in**) with **Log in** / **Switch account**, **Refresh** and **Delete**. See [Account profiles](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
 
 ### Claude Code
 
@@ -123,19 +127,31 @@ Define the machines quests can run on: ssh hosts, Docker containers, devpod.sh o
 
 ### Claude Code Integration
 
-Sidequest can notify you when Claude stops and needs attention in any quest session. This works by installing a Claude Code **Stop hook** in `~/.claude/settings.json` (and in each profile) that sends events to Sidequest over its local socket. The same hook powers the **Needs attention** status on quest cards and lets supervisors see what is waiting.
+Sidequest can notify you when Claude stops and needs attention in any quest session. This works by installing a Claude Code **Stop hook** in `~/.claude/settings.json` (and in each profile) that sends events to Sidequest over its local socket. The same hook powers the **Needs attention** status on quest cards and lets supervisors see what is waiting. Sidequest also flags a [stalled quest](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards) itself, without a sound or the notification command.
 
 1. Click **Enable** to install the hook.
 2. Choose a **Notification Sound** -- None, Soft Chime (default), Bell, Alert, Ding, Coin, Success, Tone -- or import your own MP3, WAV, OGG or M4A under **Your Sounds**.
-3. Optionally set a **Custom Notification Command** -- a shell command that runs whenever a quest needs attention. `$SIDEQUEST_PROJECT_NAME` and `$SIDEQUEST_QUEST_TITLE` are available:
+3. Optionally set a **Custom Notification Command** -- a shell command that runs whenever Claude stops in a quest. It gets these environment variables:
+
+| Variable | Value |
+|----------|-------|
+| `SIDEQUEST_PROJECT_NAME` | The project name |
+| `SIDEQUEST_QUEST_TITLE` | The quest title |
+| `SIDEQUEST_QUEST_ID` | The quest id, to reply with `sidequest quest send` |
+| `SIDEQUEST_QUEST_STATE` | `done`, or `waiting` while a menu is open |
+| `SIDEQUEST_QUEST_QUESTION` | The open menu and its options, else the agent's last reply |
+
+Current Branch quests, Home's included, get only `SIDEQUEST_QUEST_STATE=done`; the rest are empty. On remote quests `SIDEQUEST_QUEST_QUESTION` is empty.
 
 ```bash
-curl -d "$SIDEQUEST_PROJECT_NAME needs attention" https://example.com/notify
+curl -d "$SIDEQUEST_PROJECT_NAME: $SIDEQUEST_QUEST_QUESTION" https://example.com/notify
 ```
+
+With the id, a script that relays the question elsewhere can send the answer back with `sidequest quest send` (see the [CLI](/get-sidequest/docs/advanced/cli/)).
 
 Use **Test Command** to verify it works before relying on it.
 
-A workspace or project can pick its own sound; see [Workspace and Project Defaults](#workspace-and-project-defaults). The bell button in the bottom toolbar mutes and unmutes sounds without changing these settings.
+A workspace or project can pick its own sound; see [Workspace and Project Defaults](#workspace-and-project-defaults). The bell button in the bottom toolbar mutes and unmutes sounds without changing these settings; the mute is kept across restarts.
 
 ## Model Providers
 
@@ -172,7 +188,7 @@ Shows how much disk Sidequest's worktrees use and which can be reclaimed. Rows a
 
 ### Orphaned Tmux Sessions
 
-Lists `sq-` tmux sessions that no longer belong to a quest or supervisor. **Clean All** kills them to free system resources.
+Lists `sq-` tmux sessions that no longer belong to a quest, supervisor or Saga. **Clean All** kills them to free system resources.
 
 ## Workspace and Project Defaults
 

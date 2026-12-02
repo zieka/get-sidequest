@@ -1,11 +1,23 @@
 ---
 title: Usage Dashboard
-description: Track token usage, tool calls, and estimated costs across your sessions.
+description: See usage limits in the bottom bar, and token usage, tool calls and estimated costs in the deprecated Usage Dashboard.
 ---
 
-The Usage Dashboard breaks down how your Claude Code sessions consume tokens, which tools and skills they call, and what it costs. Open it from the **Usage Dashboard** button in the bottom toolbar.
+:::caution[Deprecated]
+The Usage Dashboard is deprecated as of 0.86. For how close you are to a limit, use the [usage chips](#usage-limits-in-the-bottom-bar) in the bottom bar.
+:::
 
-It reads Claude Code's own transcripts, subagent transcripts included, from `~/.claude/projects` (and `~/.config/claude/projects` on Linux), from `CLAUDE_CONFIG_DIR` if you set one, from every [profile](/get-sidequest/docs/guides/agents-and-models/#claude-account-profiles) you have added, and from local copies of quests run on remote machines. Advisor tool calls count too. While it scans, a progress bar reports **Analyzing N of M sessions…**; results are cached so later opens are fast. Quests on other agents are not included.
+The Usage Dashboard breaks down how your Claude Code sessions consume tokens, which tools and skills they call, and what it costs. Open it from the chart button in the bottom toolbar (**Usage Dashboard (deprecated)**).
+
+It reads Claude Code's own transcripts, subagent transcripts included, from `~/.claude/projects` (and `~/.config/claude/projects` on Linux), from `CLAUDE_CONFIG_DIR` if you set one, from every Claude Code [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) you have added, and from local copies of quests run on remote machines. Advisor tool calls count too. While it scans, a progress bar reports **Analyzing N of M sessions…**; results are cached so later opens are fast. Quests on other agents are not included.
+
+## Usage limits in the bottom bar
+
+The bottom bar shows a chip for each agent that has reported a usage limit: **Claude** and **Codex**. A chip reads the most-used limit and the time until it resets, for example `Claude 62% · 3h 12m`. It turns amber at 75%, bold at 90%.
+
+- Hover it for each limit window (**5-hour limit**, **Weekly limit**) with its percentage and reset time. When quests on more than one Claude account (the default included) have reported, each line names its [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
+- Click it to open that agent's usage page on the web.
+- Claude's numbers come from the running Claude Code quests on this machine, so its chip shows only while one has reported. Codex's come from what Codex last recorded in your default Codex account (`~/.codex`, not its profiles) within the past week, so they can be old; the tooltip says **As of** when.
 
 ## Tabs
 
