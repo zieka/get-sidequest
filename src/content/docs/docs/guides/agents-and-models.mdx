@@ -1,6 +1,6 @@
 ---
 title: Agents and Models
-description: Run quests on Claude Code, Gemini CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude accounts with profiles.
+description: Run quests on Claude Code, Gemini CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude Code or Codex accounts with profiles.
 ---
 
 import Mermaid from '../../../../components/Mermaid.astro';
@@ -25,16 +25,18 @@ Codex quests run without approval prompts or sandbox by default, like Claude Cod
 
 ### Shell
 
-Pick **Shell** as the agent to get a plain terminal: your login shell in the project checkout (Current Branch) or the pull request's worktree (Review). For one in a new worktree, pick the **Terminal** [type](/get-sidequest/docs/guides/quest-types/#terminal), which saves as a Worktree quest running Shell. The prompt field becomes **Name (optional)**, and agent-only options (plan mode, context projects, attachments, GitHub issues, supervisor, **Advanced**) are hidden. Shell quests, Terminal ones included, can't be handed off or supervised, and Changes panel comments don't apply. Shell is offered for quests only, not as the default agent.
+Pick **Shell** as the agent to get a plain terminal: your login shell in the project checkout (Current Branch) or the pull request's worktree (Review). For one in a new worktree, or in a plain directory project such as Home (whose Agent picker has no Shell), pick the **Terminal** [type](/get-sidequest/docs/guides/quest-types/#terminal), which saves as a quest running Shell. The prompt field becomes **Name (optional)**, and agent-only options (plan mode, context projects, attachments, GitHub issues, supervisor, **Advanced**) are hidden. Shell quests, Terminal ones included, can't be handed off or supervised, and Changes panel comments don't apply. Shell is offered for quests only, not as the default agent.
 
 ### What only works with Claude Code
 
 Several features read Claude Code's transcripts or rely on its hooks, so they apply to Claude Code quests only:
 
-- The **smart router** and **Claude account profiles**
+- The **smart router** ([profiles](#account-profiles) work for Codex too)
 - **Auto Mode**, **Bypass Permissions in Home** and **Chrome Browser Tools** settings
-- **Needs attention** status and notifications on this machine (via the Claude Code Stop hook; [remote quests](/get-sidequest/docs/advanced/remote-machines/#local-only-features) read it from the screen instead)
-- **Automatic journals**, **Skip Auto-Journal** and **Handoff Quest**, and the "quest context" block injected at session start (other agents get the same context as plain prompt text, plus a hint about the `sidequest-journal` command)
+- **Needs attention** status and notifications on this machine (via the Claude Code Stop hook; [remote quests](/get-sidequest/docs/advanced/remote-machines/#local-only-features) read it from the screen instead), and flags for [stalled quests](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards)
+- The **context gauge** on quest cards, and the [usage limit](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) read from running quests
+- [Continuing after a usage limit](#continuing-after-a-usage-limit)
+- **Automatic journals**, **Skip Auto-Journal** and **Handoff Quest**, and the "quest context" block injected at session start (other agents get the same context as plain prompt text, plus a hint about the `sidequest-journal` command; after a [leading slash command](#slash-commands-in-the-prompt) it follows the command, and Codex and OpenCode get none)
 - **Token statistics** in Live Stats and the Usage Dashboard, and **token budgets**
 
 **Resume** works for Claude Code and Codex. When a Worktree or Review quest restarts without its tmux session (after **Restart Session**, a reboot, or starting a backlog quest that kept its worktree), Claude Code resumes the quest's own conversation and runs `/recap`, so the terminal opens on a summary of where it left off; Codex runs `codex resume --last` in the worktree. Either resumes only if it was also the agent of the quest's last run there. Other agents start fresh with the prompt.
@@ -46,6 +48,22 @@ Council briefings, journals, handoffs, the router and (as a fallback) branch nam
 - **Default**: Settings > Agent > **Default Agent** ("The AI coding agent to use for new quests. Can be overridden per-quest.")
 - **Per quest**: the **Agent** select in the Create Quest dialog, or in Edit Quest while the quest is in Backlog. Changing the agent resets **Model** and **Effort** to Auto. If the quest kept its worktree from an earlier run, a different agent starts fresh on that code with the quest's prompt.
 - **CLI paths**: each agent has a **CLI Path** field in Settings > Agent with a **Detected** / **Not found** indicator. Leave it blank to auto-detect.
+
+## Slash commands in the prompt
+
+Typing **/** in the quest prompt lists the selected agent's own commands:
+
+- **Claude Code**: what the installed CLI reports -- built-in commands, skills and commands under their exact names (plugin skills as `/plugin:skill`), and agents (`@name`). Until Claude answers, or if it can't, the list shows the skills, commands and agents found on disk.
+- **Copilot CLI**: what `copilot help commands` reports.
+- **Codex CLI, OpenCode, Gemini CLI**: their built-in commands, from a list that ships with Sidequest. A command newer than that list isn't offered.
+
+Built-in commands are offered only when `/` starts the prompt; skills, commands and agents can go anywhere. Shell quests have no list.
+
+A prompt that starts with one of the agent's commands runs it when the quest launches, as it always did on Claude Code. On the other agents this skips Review quests, and Codex and OpenCode also need a quest with no context projects or attachments, plus a Codex prompt of at most 1000 characters or an OpenCode prompt that is the command alone. Otherwise the command reaches the model as text. Gemini's handling follows its documentation and hasn't been tested end to end. When the command runs, Codex and OpenCode start without Sidequest's context text (journal matches, context projects).
+
+## Continuing after a usage limit
+
+When a Claude Code quest or supervisor on this machine hits a usage limit, Claude continues by itself after a reset due within 24 hours. For a later reset, such as the weekly limit, Claude shows a menu instead; Sidequest picks **Wait here, then continue automatically**, so the session goes on after the reset with nobody watching. If you turned off Claude's `autoContinueAtUsageLimit` setting, Sidequest leaves the menu up and flags the quest as needing attention. A quest waiting on a limit is never flagged as stalled.
 
 ## Permission modes (Claude Code)
 
@@ -105,20 +123,25 @@ The same rules file also decides which model Sidequest's own background jobs use
 
 Turn routing off with **Settings > Routing > Enable smart routing**. Quests then launch with no model flag, i.e. your Claude Code default.
 
-## Claude account profiles
+## Account profiles
 
-A **profile** is a separate Claude Code configuration directory (`CLAUDE_CONFIG_DIR`) under `~/.sidequest/profiles/<name>/`. Each profile holds its own credentials, settings and conversation history, so you can run some quests on a work account and others on a personal one. Skills, plugins, commands, agents and `CLAUDE.md` are shared with your main `~/.claude` by symlink.
+A **profile** is a separate sign-in for Claude Code or Codex, so you can run some quests on a work account and others on a personal one. Each profile has its own directory holding its credentials and conversation history (and, for Claude Code, its settings):
+
+| Agent | Directory | Passed as | Shared with your main setup |
+|-------|-----------|-----------|-----------------------------|
+| Claude Code | `~/.sidequest/profiles/<name>/` | `CLAUDE_CONFIG_DIR` | Skills, plugins, commands, agents and `CLAUDE.md`, symlinked from `~/.claude` |
+| Codex | `~/.sidequest/codex-profiles/<name>/` | `CODEX_HOME` | Nothing |
 
 ### Adding a profile
 
-1. Open **Settings > Agent > Claude Profiles**
-2. Type a name in **Profile name** and click **Add profile**
-3. A **Log in** dialog opens with an embedded terminal running `claude auth login` for that directory. Finish the login flow there and click **Done**
+1. Open **Settings > Agent > Agent Profiles**
+2. Pick the agent (**Claude Code** or **Codex CLI**), type a name in **Profile name** and click **Add profile**
+3. A **Log in** dialog opens with an embedded terminal running `claude auth login` or `codex login` for that directory. Follow the sign-in instructions there and click **Done**
 
-Each profile row shows the signed-in email and plan (or **Not signed in**) with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests using it fall back to the default account.
+Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests using it fall back to the default account.
 
 ### Using profiles
 
-- **Per quest**: once at least one profile exists, Create Quest and Edit Quest show a **Claude account** select with **Default account** (your ambient `~/.claude`) and each profile. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
-- **Per project**: Project Settings > **Default Claude account** sets the account new quests in that project start on.
-- The terminal header shows the profile name while a quest runs on one, and the Usage Dashboard includes every profile's transcripts.
+- **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Default account** (your ambient `~/.claude` or `~/.codex`) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
+- **Per project**: Project Settings > **Default account profile** picks a profile of either agent. New quests use it when they run that profile's agent.
+- The terminal header shows the profile name while a quest runs on one, and the Usage Dashboard includes every Claude Code profile's transcripts.

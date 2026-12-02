@@ -46,7 +46,11 @@ chmod +x Sidequest_*.AppImage
 
 Sidequest checks for a new release when it starts. When one is available, a toast reads **Update X.Y.Z available** with an **Install & Restart** button; the update is downloaded, verified against the release signature, and the app relaunches.
 
-Sidequest also checks whether a newer Claude Code CLI is available and offers to update it from the same kind of toast.
+Sidequest also checks every installed agent CLI (Claude Code, Codex, Copilot, OpenCode, Gemini) for a newer release, at most once a day; **Check for Updates...** in the app menu checks at once. When some are out of date, a card lists each with its installed and latest version:
+
+- **Update all** (or **Update N**) runs each CLI's updater; **Later** dismisses the card.
+- A CLI that a running quest, supervisor, Council or Saga chat on this machine uses waits: its row reads **Waits for N running sessions to end**, and Sidequest retries every 30 seconds while the card stays open.
+- When Sidequest can't tell how a CLI was installed, its row shows the update command with a copy button for you to run.
 
 ## Next step
 

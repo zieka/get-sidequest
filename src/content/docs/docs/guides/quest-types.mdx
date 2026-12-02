@@ -74,11 +74,13 @@ Use Review quests when you want to:
 
 Pick **Terminal** (Shell in a new worktree) as the **Type** to work in a quest's worktree yourself. Sidequest creates the worktree and branch as for a Worktree quest, runs the project's setup command, and opens your login shell there instead of an agent. **Agent** and the agent-only options are hidden, and the prompt becomes an optional **Name**.
 
-Terminal is offered for git repositories. It is saved as a Worktree quest running the [Shell](/get-sidequest/docs/guides/agents-and-models/#shell) agent, so Edit Quest shows it as Worktree, Shell's limits apply, and the CLI equivalent is `sidequest quest create --type changes --agent shell`. For a shell in the project checkout or a pull request, pick Current Branch or Review and choose **Shell** as the agent.
+In a git repository, Terminal is saved as a Worktree quest running the [Shell](/get-sidequest/docs/guides/agents-and-models/#shell) agent, so Edit Quest shows it as Worktree, Shell's limits apply, and the CLI equivalent is `sidequest quest create --type changes --agent shell`. For a shell in the project checkout or a pull request, pick Current Branch or Review and choose **Shell** as the agent.
+
+In a plain directory project, Home included, Terminal reads **Shell in this folder**: your login shell in the project directory, with no worktree. It is saved as a Current Branch quest running Shell (`--type research --agent shell`). These projects no longer offer Shell in the **Agent** picker; Terminal replaces it.
 
 ## Home quests
 
-The **Home** entry above the workspace tree is a built-in project for your home directory. Because it is a plain directory rather than a repository, only Current Branch quests can run there. They are handy for questions that span many repos ("which of my projects still pin Node 18?") or for scratch work.
+The **Home** entry above the workspace tree is a built-in project for your home directory. Because it is a plain directory rather than a repository, only Current Branch and [Terminal](#terminal) quests can run there. They are handy for questions that span many repos ("which of my projects still pin Node 18?") or for scratch work.
 
 Claude Code's auto permission mode escalates often outside a repository. If that gets in the way, enable **Settings > Agent > Bypass Permissions in Home** to launch Home quests with `--dangerously-skip-permissions`. This grants the agent unrestricted access to your whole home directory, so leave it off unless you need it.
 
@@ -113,7 +115,7 @@ The Live Stats panel shows a **Token budget** bar for the active quest that turn
   C -->|Restore| B
   B -->|Move to backlog| A`} />
 
-**Backlog** -- The quest is defined but not running. Click a backlog quest to open Edit Quest and change its prompt, attachments, type, context projects, agent, Claude account, supervisor, model, effort or token budget; **Save** keeps it queued, **Make Active** starts it.
+**Backlog** -- The quest is defined but not running. Click a backlog quest to open Edit Quest and change its prompt, attachments, type, context projects, agent, account profile, supervisor, model, effort or token budget; **Save** keeps it queued, **Make Active** starts it.
 
 **Active** -- The quest has a live session. You can rename an active quest by double-clicking its title. To change anything else, move it back to Backlog first.
 
