@@ -7,6 +7,7 @@ import { Provider as JotaiProvider } from 'jotai'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from '../../src/App'
+import { DEFAULT_SETTINGS } from '../../src/bindings'
 import { FontSizeEffects } from '../../src/components/FontSizeEffects'
 import { I18nEffects } from '../../src/components/I18nEffects'
 import { SettingsEffects } from '../../src/components/SettingsEffects'
@@ -26,8 +27,8 @@ import {
   PROJECTS,
   QUESTS,
   QUEST_ISSUES,
+  SAGAS,
   SESSIONS,
-  SETTINGS,
   SUPERVISORS,
   WORKING,
   WORKSPACES,
@@ -69,7 +70,6 @@ const bytes = (text: string) =>
 
 const shim = installSiteShim(
   {
-    settings: SETTINGS,
     workspaces: WORKSPACES,
     projects: PROJECTS,
     quests: QUESTS,
@@ -80,6 +80,15 @@ const shim = installSiteShim(
     project_intel_catalog: [],
   },
   {
+    load_settings: {
+      ...DEFAULT_SETTINGS,
+      setupCompleted: true,
+      lastWorkspaceId: 'w-acme',
+      changesPanelVisible: false,
+      sidebarColumnWidth: 280,
+      mainColumnWidth: 340,
+      starredProjectIds: JSON.stringify(['p-api', 'p-web', 'p-sq']),
+    },
     home_dir: HOME,
     ensure_supervisor_skill: null,
     reconcile_sessions: SESSIONS,
@@ -140,6 +149,8 @@ const shim = installSiteShim(
       viewing_path: `${HOME}/.sidequest/worktrees/q-rate-limit`,
       merge_base: 'a1b2c3d',
     },
+    get_quest_worktree_path: ({ questId }: Record<string, unknown>) =>
+      QUESTS.find((quest) => quest.id === questId)?.worktree_path ?? null,
     get_current_branch: 'main',
     get_default_branch: 'main',
     list_branches: ['main', 'develop', 'release/2.4'],
@@ -204,76 +215,29 @@ const shim = installSiteShim(
       skills: [],
       offset_state: '',
     },
-    get_usage_stats: (() => {
-      const tb = (i: number, o: number, cw: number, cr: number) => ({
-        input_tokens: i,
-        output_tokens: o,
-        cache_write_tokens: cw,
-        cache_read_tokens: cr,
-      })
-      const mc = (opus: number, sonnet: number, haiku = 0) =>
-        [
-          { model: 'claude-opus-4-6', count: opus },
-          { model: 'claude-sonnet-5', count: sonnet },
-          ...(haiku ? [{ model: 'claude-haiku-4-5-20251001', count: haiku }] : []),
-        ]
-      const timing = (
-        name: string,
-        count: number,
-        avg: number,
-        opus: number,
-        sonnet: number,
-        inTok: number,
-        outTok: number,
-      ) => ({
-        name,
-        count,
-        total_duration_ms: count * avg,
-        avg_duration_ms: avg,
-        by_model: mc(opus, sonnet),
-        input_tokens: inTok,
-        output_tokens: outTok,
-      })
-      return {
-        overall: tb(2_418_900, 312_440, 1_904_220, 41_880_300),
-        by_project: [
-          { project_name: 'api-gateway', project_path: `${HOME}/code/api-gateway`, tokens: tb(1_102_400, 141_200, 880_100, 19_400_000) },
-          { project_name: 'web-dashboard', project_path: `${HOME}/code/web-dashboard`, tokens: tb(612_300, 80_900, 510_400, 11_200_000) },
-          { project_name: 'mobile-app', project_path: `${HOME}/code/mobile-app`, tokens: tb(388_100, 44_300, 290_700, 6_100_000) },
-          { project_name: 'sidequest', project_path: `${HOME}/code/sidequest`, tokens: tb(210_600, 31_040, 160_020, 3_900_300) },
-          { project_name: 'recipe-bot', project_path: `${HOME}/code/recipe-bot`, tokens: tb(105_500, 15_000, 63_000, 1_280_000) },
-        ],
-        by_model: [
-          { model: 'claude-opus-4-6', tokens: tb(1_610_200, 221_900, 1_301_000, 28_400_000) },
-          { model: 'claude-sonnet-5', tokens: tb(760_400, 86_100, 580_220, 13_100_300) },
-          { model: 'claude-haiku-4-5-20251001', tokens: tb(48_300, 4_440, 23_000, 380_000) },
-        ],
-        tools: [
-          { name: 'Read', count: 4812, by_model: mc(3100, 1712) },
-          { name: 'Bash', count: 3390, by_model: mc(2010, 1380) },
-          { name: 'Edit', count: 2144, by_model: mc(1500, 644) },
-          { name: 'Grep', count: 1920, by_model: mc(1100, 820) },
-          { name: 'Write', count: 611, by_model: mc(420, 191) },
-          { name: 'Glob', count: 540, by_model: mc(300, 240) },
-          { name: 'WebFetch', count: 98, by_model: mc(60, 38) },
-        ],
-        skills: [
-          timing('commit', 212, 9400, 140, 72, 410_000, 38_000),
-          timing('review-pr', 64, 41_000, 50, 14, 820_000, 61_000),
-          timing('test-driven-development', 48, 22_000, 30, 18, 300_000, 29_000),
-          timing('systematic-debugging', 31, 35_000, 25, 6, 410_000, 33_000),
-        ],
-        tool_timing: [
-          timing('Bash', 3390, 2300, 2010, 1380, 1_210_000, 92_000),
-          timing('Read', 4812, 120, 3100, 1712, 2_900_000, 14_000),
-          timing('Edit', 2144, 310, 1500, 644, 640_000, 210_000),
-          timing('Grep', 1920, 95, 1100, 820, 410_000, 8_000),
-          timing('Write', 611, 280, 420, 191, 120_000, 180_000),
-          timing('Glob', 540, 60, 300, 240, 48_000, 2_000),
-          timing('WebFetch', 98, 4100, 60, 38, 310_000, 9_000),
-        ],
-      }
-    })(),
+    get_quest_contexts: () => {
+      const now = Date.now()
+      return [
+        { quest_id: 'q-rate-limit', used_percent: 62, idle_compact_at_ms: null },
+        { quest_id: 'q-jwt', used_percent: 81, idle_compact_at_ms: now + 9 * 60_000 },
+      ].map((quest) => ({
+        ...quest,
+        window_tokens: 1_000_000,
+        account_dir: null,
+        reported_at_ms: now,
+        limits: [{ window: 'five_hour', used_percent: 78, resets_at_ms: now + 52 * 60_000 }],
+      }))
+    },
+    get_agent_limits: () => {
+      const now = Date.now()
+      return [{
+        agent_id: 'codex-cli',
+        reported_at_ms: now,
+        limits: [{ window: 'five_hour', used_percent: 36, resets_at_ms: now + 112 * 60_000 }],
+      }]
+    },
+    list_sagas: SAGAS,
+    list_saga_triggers: [],
     get_worktree_sizes: [],
     list_worktree_directories: [],
     get_auto_discovered_paths: { git: '/opt/homebrew/bin/git', tmux: '/opt/homebrew/bin/tmux' },
@@ -286,7 +250,6 @@ const shim = installSiteShim(
 
 Object.assign(window, { __shim: shim, __transcript: TRANSCRIPT })
 
-localStorage.setItem('starredProjectIds', JSON.stringify(['p-api', 'p-web', 'p-sq']))
 const params = new URLSearchParams(location.search)
 if (params.get('theme') === 'light') {
   localStorage.setItem('theme', 'light')

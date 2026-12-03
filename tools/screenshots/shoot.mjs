@@ -4,7 +4,9 @@ import { connect, sleep } from './drive.mjs'
 
 const args = process.argv.slice(2)
 const out = args[0]
-const query = args[1]?.startsWith('--') ? '' : (args[1] ?? '')
+const query = new URLSearchParams(args[1]?.startsWith('--') ? '' : args[1])
+// Force a fresh document even when successive shots use the same theme.
+query.set('capture', crypto.randomUUID())
 const opt = (name, dflt) => {
   const i = args.indexOf(name)
   return i >= 0 ? args[i + 1] : dflt
@@ -25,7 +27,7 @@ const page = await connect()
 await page.evaluate(`(() => {
   window.__sqResize && window.__sqResize(${width}, ${height}); return 1 })()`)
 await page.goto(
-  `http://localhost:1437/tools/ui-harness/site-app.html${query}`,
+  `http://localhost:1437/tools/ui-harness/site-app.html?${query}`,
   'document.body.innerText.length',
 )
 await sleep(wait)

@@ -7,12 +7,13 @@ Tauri bridge and renders real components in a plain browser.
 
 ## One-time setup
 
-1. Copy `ui-harness/*` from this directory into `<sidequest-repo>/tools/ui-harness/`.
+1. Check out Sidequest commit `28596355`, then copy `ui-harness/*` from this directory
+   into `<sidequest-repo>/tools/ui-harness/`.
 2. In the Sidequest repo: `bun install`.
 
 ## Capture
 
-```sh
+```bash
 cd <sidequest-repo>
 bun run harness &                                   # vite on :1437
 
@@ -23,17 +24,17 @@ bun run harness &                                   # vite on :1437
 
 cd <this-repo>/tools/screenshots
 cp <sidequest-repo>/tools/ui-harness/drive.mjs .   # CDP helper; not committed here
-C='--click api-gateway --click'; Q='Add rate limiting to the /orders endpoint'
+C=(--click api-gateway --click); Q='Add rate limiting to the /orders endpoint'
 BL='(()=>{document.activeElement&&document.activeElement.blur();return 1})()'
 
-bun shoot.mjs hero.png $C "$Q"
-bun shoot.mjs quest-board.png $C "$Q" --crop 'section[aria-label="Quest Log"]'
-bun shoot.mjs terminal.png $C "$Q" --crop 'main[aria-label="Terminal and changes"]'
-bun shoot.mjs supervisor.png $C "$Q" --sel '[title="Supervisors"]' --crop '[role="dialog"]' --eval "$BL"
-bun shoot.mjs journals.png $C "$Q" --sel '[title="Search all journals"]' --crop '[role="dialog"]' --eval "$BL"
-bun shoot.mjs active-quests.png $C "$Q" --sel '[title="Active quests"]' --crop '[role="dialog"]' --eval "$BL"
-bun shoot.mjs usage-dashboard.png $C "$Q" --sel '[title="Usage Dashboard"]' --crop '[role="dialog"]' --eval "$BL"
-bun shoot.mjs create-quest.png $C "$Q" --sel '[aria-label="Add quest to Active"]' --crop '[role="dialog"]'
+bun shoot.mjs hero.png "${C[@]}" "$Q"
+bun shoot.mjs quest-board.png "${C[@]}" "$Q" --crop 'section[aria-label="Quest Log"]'
+bun shoot.mjs terminal.png "${C[@]}" "$Q" --crop 'main[aria-label="Terminal and changes"]'
+bun shoot.mjs supervisor.png "${C[@]}" "$Q" --sel '[title="Supervisors"]' --crop '[role="dialog"]' --eval "$BL"
+bun shoot.mjs journals.png "${C[@]}" "$Q" --sel '[title="Search all journals"]' --crop '[role="dialog"]' --eval "$BL"
+bun shoot.mjs active-quests.png "${C[@]}" "$Q" --sel '[title="Active quests"]' --crop '[role="dialog"]' --eval "$BL"
+bun shoot.mjs sagas.png "${C[@]}" "$Q" --sel '[title="Sagas"]' --crop '[role="dialog"]' --eval "$BL"
+bun shoot.mjs create-quest.png "${C[@]}" "$Q" --sel '[aria-label="Add quest to Active"]' --sel '#type' --crop '[role="dialog"]'
 ```
 
 Then downscale (`sips -Z 2560 hero.png --out ../../src/assets/screenshots/sidequest.png`,
@@ -45,7 +46,7 @@ Then downscale (`sips -Z 2560 hero.png --out ../../src/assets/screenshots/sidequ
 |---|---|
 | `ui-harness/site-app.tsx` | Renders the whole app shell (`src/App.tsx`) with the fake bridge |
 | `ui-harness/site-shim.ts` | Fake `invoke`; its SQL layer honours simple WHERE / GROUP BY / ORDER BY |
-| `ui-harness/site-fixtures.ts` | Workspaces, projects, quests, supervisors, journals, usage |
+| `ui-harness/site-fixtures.ts` | Workspaces, projects, quests, supervisors, journals, Sagas |
 | `ui-harness/site-transcript.ts` | The fake Claude Code pane shown in the terminal |
 | `shoot.mjs` | Loads the page, clicks, crops to an element, writes a PNG |
 

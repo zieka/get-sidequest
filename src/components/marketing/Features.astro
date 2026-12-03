@@ -6,7 +6,7 @@ import journals from '../../assets/screenshots/journals.png';
 import terminal from '../../assets/screenshots/terminal.png';
 import activeQuests from '../../assets/screenshots/active-quests.png';
 import createQuest from '../../assets/screenshots/create-quest.png';
-import usageDashboard from '../../assets/screenshots/usage-dashboard.png';
+import sagas from '../../assets/screenshots/sagas.png';
 import supervisorSprite from '../../assets/sprites/supervisor.png';
 import chroniclerSprite from '../../assets/sprites/chronicler.png';
 ---
@@ -26,7 +26,7 @@ import chroniclerSprite from '../../assets/sprites/chronicler.png';
       <FeatureCard
         headline="Supervision on autopilot"
         description="Hand quests from any repo to a supervisor: an agent that answers routine prompts, pulls the next quest from its queue when a slot opens, closes finished work against your criteria, and escalates only what needs you. Supervisors can even report to each other."
-        imageAlt="Supervisors board with an unassigned pool and two supervisor queues"
+        imageAlt="Supervisors board showing two supervisor queues with custom character icons"
         image={supervisor}
         reverse
         icon={supervisorSprite}
@@ -58,16 +58,16 @@ import chroniclerSprite from '../../assets/sprites/chronicler.png';
       <FeatureCard
         headline="Any agent, any model"
         description="Run each quest on Claude Code, Gemini CLI, Codex CLI, Copilot CLI or OpenCode. Pick a model and effort per quest, or let the smart router read the task and choose. Keep separate Claude accounts side by side with profiles."
-        imageAlt="Create Quest dialog with type, base branch, prompt, token budget and agent fields"
+        imageAlt="Create Quest dialog with the Type menu open, showing Current Branch, Worktree, Review and Terminal"
         image={createQuest}
         reverse
       />
 
       <FeatureCard
-        headline="Know what you're spending"
-        description="Token usage, tool and skill timing, and cost estimates across every project and account — with per-quest token budgets when you want a hard stop."
-        imageAlt="Usage dashboard showing token breakdown and a per-project table"
-        image={usageDashboard}
+        headline="Turn repeatable work into Sagas"
+        description="Link agent tasks and human approvals into a workflow you can run again. Describe the workflow to an agent to draft it, then edit and publish it when it’s ready."
+        imageAlt="Sagas showing pull request review and release notes workflows, with a Describe a Saga button"
+        image={sagas}
       />
     </div>
   </div>

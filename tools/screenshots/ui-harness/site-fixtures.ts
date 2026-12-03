@@ -118,6 +118,11 @@ const questRow = (s: QuestSpec, i: number) => {
     journal_enabled: 1,
     journal_status: null,
     cached_session_stats: null,
+    remote_id: null,
+    remote_name: null,
+    remote_dir: null,
+    remote_state: null,
+    remote_message: null,
   }
 }
 
@@ -316,6 +321,7 @@ export const SUPERVISORS = [
   {
     id: 's-platform',
     name: 'Platform',
+    appearance: 'questkeeper',
     enabled: 1,
     auto_answer_enabled: 1,
     auto_start_enabled: 1,
@@ -334,6 +340,7 @@ export const SUPERVISORS = [
   {
     id: 's-nightly',
     name: 'Nightly chores',
+    appearance: 'astral-owl',
     enabled: 0,
     auto_answer_enabled: 1,
     auto_start_enabled: 1,
@@ -349,22 +356,6 @@ export const SUPERVISORS = [
     updated_at: NOW - DAY,
   },
 ]
-
-export const SETTINGS = Object.entries({
-  setup_completed: 'true',
-  last_workspace_id: 'w-acme',
-  language: 'en',
-  effort_level: 'xhigh',
-  default_agent: 'claude-code',
-  auto_mode: 'true',
-  smart_routing_enabled: 'true',
-  terminal_panel_visible: 'true',
-  changes_panel_visible: 'false',
-  sidebar_column_width: '280',
-  main_column_width: '340',
-  journal_auto_write: 'true',
-  journal_push_enabled: 'true',
-}).map(([key, value]) => ({ key, value }))
 
 /** Sessions the app believes are alive, one per active quest. */
 export const SESSIONS = QUESTS.filter((q) => q.status === 'active').map((q) => ({
@@ -502,3 +493,40 @@ export const CHANGED_FILES = [
   { path: 'test/orders.rateLimit.test.ts', status: 'added', staged: false },
   { path: 'docs/api/orders.md', status: 'modified', staged: false },
 ]
+
+
+export const SAGAS = [
+  {
+    id: 'saga-pr-review',
+    name: 'Review a pull request',
+    description: 'Inspect the changes, run the checks, and ask for a human decision.',
+    project_ids: ['p-api'],
+    steps: [
+      { id: 'start', kind: 'trigger.manual', name: 'Start' },
+      { id: 'inspect', kind: 'agent.task', name: 'Review changes' },
+      { id: 'approve', kind: 'human.input', name: 'Approve findings' },
+    ],
+  },
+  {
+    id: 'saga-release-notes',
+    name: 'Prepare release notes',
+    description: 'Collect merged changes and draft the release notes.',
+    project_ids: ['p-sq'],
+    steps: [
+      { id: 'start', kind: 'trigger.manual', name: 'Start' },
+      { id: 'collect', kind: 'agent.task', name: 'Collect changes' },
+      { id: 'draft', kind: 'agent.task', name: 'Draft notes' },
+    ],
+  },
+].map(({ steps, ...saga }) => ({
+  ...saga,
+  version: '1.0.0',
+  published_inputs: '{}',
+  unpublished_changes: false,
+  cover: null,
+  last_run: null,
+  active_runs: 0,
+  updated_at: NOW,
+  steps: steps.map((step, index) => ({ ...step, x: index * 240, y: 0, event: null, rrule: null })),
+  legs: steps.slice(1).map((step, index) => ({ from: steps[index].id, to: step.id })),
+}))
