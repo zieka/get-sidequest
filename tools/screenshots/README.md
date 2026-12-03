@@ -37,6 +37,8 @@ bun shoot.mjs sagas.png "${C[@]}" "$Q" --sel '[title="Sagas"]' --crop '[role="di
 bun shoot.mjs create-quest.png "${C[@]}" "$Q" --sel '[aria-label="Add quest to Active"]' --sel '#type' --crop '[role="dialog"]'
 ```
 
+Trim the empty space below the backlog with
+`magick quest-board.png -crop 680x1240+0+0 +repage quest-board.png`.
 Then downscale (`sips -Z 2560 hero.png --out ../../src/assets/screenshots/sidequest.png`,
 `sips -Z 1600` for the feature images) and copy into `src/assets/screenshots/`.
 

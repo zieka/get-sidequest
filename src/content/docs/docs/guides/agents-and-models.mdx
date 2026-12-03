@@ -37,7 +37,7 @@ Several features read Claude Code's transcripts or rely on its hooks, so they ap
 - The **context gauge** on quest cards, and the [usage limit](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) read from running quests
 - [Continuing after a usage limit](#continuing-after-a-usage-limit)
 - **Automatic journals**, **Skip Auto-Journal** and **Handoff Quest**, and the "quest context" block injected at session start (other agents get the same context as plain prompt text, plus a hint about the `sidequest-journal` command; after a [leading slash command](#slash-commands-in-the-prompt) it follows the command, and Codex and OpenCode get none)
-- **Token statistics** in Live Stats and the Usage Dashboard, and **token budgets**
+- **Token statistics** in Live Stats and the deprecated Usage Dashboard, and **token budgets**
 
 **Resume** works for Claude Code and Codex. When a Worktree or Review quest restarts without its tmux session (after **Restart Session**, a reboot, or starting a backlog quest that kept its worktree), Claude Code resumes the quest's own conversation and runs `/recap`, so the terminal opens on a summary of where it left off; Codex runs `codex resume --last` in the worktree. Either resumes only if it was also the agent of the quest's last run there. Other agents start fresh with the prompt.
 
@@ -144,4 +144,4 @@ Each profile row shows its agent and the signed-in email and plan (a Codex profi
 
 - **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Default account** (your ambient `~/.claude` or `~/.codex`) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
 - **Per project**: Project Settings > **Default account profile** picks a profile of either agent. New quests use it when they run that profile's agent.
-- The terminal header shows the profile name while a quest runs on one, and the Usage Dashboard includes every Claude Code profile's transcripts.
+- The terminal header shows the profile name while a quest runs on one, and the deprecated Usage Dashboard includes every Claude Code profile's transcripts.
