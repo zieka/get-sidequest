@@ -1,0 +1,33 @@
+---
+title: Sidequest Trinket support
+description: Connect Sidequest Trinket, the iPhone companion to Sidequest, and get help.
+---
+
+Sidequest Trinket shows what your coding agents are doing in Sidequest and lets you step in from your iPhone: answer a quest that is waiting on you, start a quest, or run a Saga.
+
+## What you need
+
+- iOS 17 or later.
+- Sidequest on your Mac with **Phone access**, or a Sidequest team host your organization runs.
+
+## Connect to your Mac
+
+1. In Sidequest, open **Settings → General → Phone access**. Choose **Use Tailscale** (Tailscale on the Mac and the iPhone, same tailnet), or enter a private HTTPS address of your own.
+2. Select **Pair a device** and scan the QR code with the iPhone camera. Trinket opens with the address filled in.
+3. Tap **Connect to host**, then **Sign in with host**, and enter the five-minute code.
+
+## Connect to a team host
+
+Enter the host's HTTPS address, tap **Connect to host**, then **Sign in with host** and sign in with your organization's account.
+
+## Troubleshooting
+
+- **Offline:** the iPhone can't reach the host. Check that the Mac is awake and that both devices are on the same tailnet or network, then tap **Reconnect** under **Connection**.
+- **Code expired:** codes last five minutes. Select **Pair a device** again.
+- **Asked to sign in again:** the host ended the session, for example after the device was removed from Phone access.
+
+## Contact
+
+Open an issue at [github.com/zieka/get-sidequest/issues](https://github.com/zieka/get-sidequest/issues) and mention Sidequest Trinket. Issues are public, so leave out host addresses and anything private.
+
+[Privacy policy](/get-sidequest/trinket/privacy/)
