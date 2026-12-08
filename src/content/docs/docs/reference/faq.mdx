@@ -16,7 +16,7 @@ See [Data and Storage](/get-sidequest/docs/reference/storage/) for the full map.
 
 ### Does anything leave my machine?
 
-Agents talk to their own providers as they always do. Sidequest itself contacts GitHub through `gh` (issues, PRs, clones), your `origin` remote (`git fetch` before a new quest's worktree), its release feed for updates, and a public pricing file for the cost estimator. If you set up [remote machines](/get-sidequest/docs/advanced/remote-machines/), it also connects to them with the commands you gave it. There are no accounts and no telemetry.
+Agents talk to their own providers as they always do. Sidequest itself contacts GitHub through `gh` (issues, PRs, clones), your `origin` remote (`git fetch` before a new quest's worktree), its release feed for updates, and a public pricing file for the cost estimator. If you set up [remote machines](/get-sidequest/docs/advanced/remote-machines/), it also connects to them with the commands you gave it. If you turn on [Phone access](/get-sidequest/docs/guides/phone-access/), it serves your board to the devices you pair, over your tailnet or your own HTTPS address. There are no accounts and no telemetry.
 
 ### What happens to my worktrees if I close the app?
 
@@ -57,7 +57,7 @@ Sidequest does not read or write `~/.tmux.conf` or `~/.gitconfig`. It sets three
 
 ### Can I use my own editors and terminals with Sidequest?
 
-Yes. Sidequest has settings for preferred editor (VS Code, IntelliJ IDEA, Zed) and preferred terminal (Terminal.app, iTerm2, Warp, Ghostty, WezTerm, Rio). Right-click menus throughout the app offer "Open in Editor" and "Open in Terminal"; hold **Option** to pick a different app for one action.
+Yes. Sidequest has settings for preferred editor (VS Code, IntelliJ IDEA, Zed) and preferred terminal (Terminal.app, iTerm2, Warp, Ghostty, WezTerm, Rio, Rex). Right-click menus throughout the app offer "Open in Editor" and "Open in Terminal"; hold **Option** to pick a different app for one action.
 
 ## Quest Management
 
