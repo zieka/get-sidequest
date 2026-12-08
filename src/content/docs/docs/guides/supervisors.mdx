@@ -21,7 +21,7 @@ The board is a grid with one sheet per supervisor. Each sheet shows:
 
 - Its name, a running/stopped dot and **Start** / **Stop**. While it runs, a speech bubble (**View supervisor chat**) opens its session, and a count shows how many of its quests need attention.
 - A gear (**Rules**) that opens its [rules](#rules).
-- **Working** -- its active quests, with a `used/ceiling` slot counter when **Pull backlog to active** is on.
+- **Working** -- its active quests, with a `used/ceiling` slot counter (`used/∞` with no ceiling) when **Pull backlog to active** is on.
 - **Up next** -- its numbered queue. Held quests sit at the end, unnumbered and marked **Held**.
 
 At the end of the grid a dashed card offers **+ New supervisor**; you can also **drop a quest here to found one**.
@@ -46,7 +46,7 @@ A quest belongs to at most one supervisor, and Shell quests can't have one. To t
 
 **Move to Backlog** on a supervised quest holds it: it stays in **Up next**, marked **Held**, and is not pulled again until you edit or start it. `sidequest quest backlog` does the same from a terminal; `sidequest quest hold` holds a quest already in the backlog, and `release` lets it be pulled again.
 
-Quest cards show the supervisor's icon when they are supervised (a small robot unless you picked another [appearance](#rules)); click it to open the board scrolled to that quest.
+Quest cards show the supervisor's icon when they are supervised (a small robot unless you picked another [appearance](#rules)); click it to open the supervisor's chat while it runs, or the board scrolled to that quest while it is stopped. Closing a chat opened from a card returns you to where you were.
 
 ## What a supervisor does
 
@@ -76,7 +76,7 @@ A Claude Code supervisor waits about 30 seconds between passes. Other agents end
 
 When quests join a running supervisor's group, Sidequest nudges it within seconds so it runs a pass right away. It never sends a nudge on top of text you've typed into the supervisor's prompt.
 
-Sidequest itself, not the agent, handles the queue: while a supervisor is running and **Pull backlog to active** is on, the top quest in **Up next** is promoted whenever fewer than **ceiling** of its quests are active, and its session is launched in the background.
+Sidequest itself, not the agent, handles the queue: while a supervisor is running and **Pull backlog to active** is on, the top quest in **Up next** is promoted whenever fewer than **ceiling** of its quests are active, and its session is launched in the background. With no ceiling, it keeps promoting, one quest per 30-second check.
 
 To see the supervisor think, click the speech bubble on its sheet: a full-screen view of its session opens. Press Esc to return to the board. From a terminal, `sidequest supervisor status`, `read` and `send` watch and answer it (see the [CLI reference](/get-sidequest/docs/advanced/cli/)).
 
@@ -93,7 +93,7 @@ Click the gear on a sheet to open its rules. The grid fades out and that supervi
 | **Model** | Auto (agent default) | A model from the chosen agent's list, a recently used one, or any model id. Takes effect on the next start |
 | **Auto-answer active quests** | On | Answer prompts in supervised quests |
 | **Auto-start when work is waiting** | Off | Start this supervisor by itself whenever it has work (editable while running) |
-| **Pull backlog to active** | On | Promote queued quests as slots free up, up to the **ceiling** (1--10, default 3) |
+| **Pull backlog to active** | On | Promote queued quests as slots free up, up to the **ceiling** (1--10, default 3). Tick **no limit** to drop the ceiling |
 | **Close completed quests** | Off | Complete quests that meet the criteria you describe in the text box |
 | **Extended prompt** | Off | Extra instructions appended to the supervisor's prompt |
 | **Delete supervisor** | | At the bottom of the editor. The confirmation lists what still uses it: projects that default to it (the default is cleared), open quests (unassigned; queued ones stop being pulled), supervisors reporting to it (they become top-level) and Sagas (quests wired to it run unsupervised) |

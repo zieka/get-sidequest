@@ -70,6 +70,7 @@ Leave placeholders unquoted: Sidequest quotes each value, except in **name**, **
 |-------------|-------|
 | `{quest_id}` | The quest's ID |
 | `{quest_short}` | The first 8 characters of the quest's ID |
+| `{quest_compact}` | The quest's ID without hyphens |
 | `{name}` | The machine's name, from the **name** template or the create output |
 | `{host}` | The ssh host, from the **host** template; empty without one |
 | `{repo}` | The project's origin URL; empty after Sidequest restarts |
@@ -80,7 +81,7 @@ Leave placeholders unquoted: Sidequest quotes each value, except in **name**, **
 | `{command_ssh}` | `{command}` quoted twice, for ssh, whose server parses it again |
 
 - `{command}` and `{command_ssh}` work only in **exec**, **exec_tty** and **wrap**. `{command}` is one word, so `docker exec -i {name} sh -lc {command}` works; use `{command_ssh}` with `ssh`, `coder ssh` and other transports that re-parse the line.
-- **name** sees only `{quest_id}` and `{quest_short}`; **host** also sees `{name}`.
+- **name** sees only `{quest_id}`, `{quest_short}` and `{quest_compact}`; **host** also sees `{name}`.
 - Keep `{repo}`, `{base_branch}` and `{dir}` out of **stop** and **delete**, since they can be empty then.
 
 ### Other fields

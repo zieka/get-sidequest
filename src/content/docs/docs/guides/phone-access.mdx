@@ -1,0 +1,73 @@
+---
+title: Phone Access
+description: Pair Sidequest Trinket, the iPhone companion, with your desktop to answer, start and steer quests from your phone.
+---
+
+**Phone access** shares your desktop board with your own iPhone. The phone runs **Sidequest Trinket**, the iPhone companion. It talks to the desktop over a private HTTPS address; your quests, sessions and database stay on the desktop.
+
+:::note
+Sidequest Trinket is not generally available yet. The desktop side ships in 0.87. For help with the app itself, see [Sidequest Trinket support](/get-sidequest/trinket/support/).
+:::
+
+## What the phone can do
+
+- **Quest Log.** Opens on **Waiting on you**: the quests across every project that need an answer. Below it, search projects, or show only your starred projects; the toggle starts from the desktop sidebar's filter. Only active and backlog quests are listed.
+- **Answer a quest.** Read the conversation, watch the live terminal, then send a reply or pick an option from the agent's menu.
+- **Start a quest.** Write a prompt, and optionally pick the agent, model, effort and supervisor under **Options**. Start it now (a supervised project queues it for its supervisor) or add it to the backlog. Move quests between Active and Backlog.
+- **Sagas.** Grouped by how they start, as on the desktop. Run a Saga that starts by hand, filling in its inputs, and switch schedule and event triggers on or off.
+
+## Pair a phone
+
+Phone access needs an HTTPS address the phone can reach. Sidequest listens on `127.0.0.1:7432`; something on the desktop has to publish that over HTTPS.
+
+### With Tailscale
+
+1. Install [Tailscale](https://tailscale.com/) on the desktop and the iPhone and sign both in to the same tailnet. Turn on MagicDNS and HTTPS certificates for the tailnet, on the DNS page of the Tailscale admin console.
+2. Open **Settings > General > Phone access** and click **Use Tailscale**. Sidequest runs `tailscale serve` to publish the board at `https://<machine>.<tailnet>.ts.net:7432`, or on port 8443 when 7432 is taken. It never takes a port another serve entry uses.
+3. Click **Pair a device** and scan the QR code with the iPhone camera. Trinket opens with the address filled in.
+4. On the phone, tap **Connect to host**, then **Sign in with host**. Enter the code shown on the desktop and name the device.
+
+Until Tailscale is ready, the panel says what is missing: the app, a signed-in tailnet, or HTTPS certificates.
+
+### With your own HTTPS address
+
+1. Run a reverse proxy on the desktop that serves HTTPS on your LAN or VPN and forwards to `127.0.0.1:7432`. The iPhone must trust its certificate; with an internal certificate authority, install and trust its root on the phone. The proxy must replace any client-sent `X-Forwarded-For` with the real peer address. Sidequest accepts only private (RFC 1918 or IPv6 unique-local), loopback, link-local and `100.64.0.0/10` addresses, and refuses requests without `X-Forwarded-For`.
+2. Enter the proxy's URL under **Private HTTPS address** (inside **Other HTTPS address** when Tailscale is ready), click **Enable phone access**, then **Pair a device**.
+
+To change the address, or switch between Tailscale and your own, **Turn off** first and pair again.
+3. Scan the QR code, or type the same URL in Trinket, then tap **Connect to host**, then **Sign in with host**, and enter the code.
+
+For example, with Caddy:
+
+```text
+sidequest.home.arpa {
+    bind 192.168.1.20
+    tls internal
+    reverse_proxy 127.0.0.1:7432
+}
+```
+
+### The pairing code
+
+The code works once and lasts five minutes; the card counts down and offers **New code** when it runs out. **Copy** copies it exactly as shown. When the phone finishes signing in, the card closes and names the paired device.
+
+## Who has control
+
+Only one side types into a quest at a time. Sending a reply from the phone takes control of that quest's terminal. The desktop holds control until then, so the phone asks first (**Take control from Desktop?**, or from another device). Control returns to the desktop when the phone leaves the quest or disconnects.
+
+While a phone has control, the desktop terminal shows **A paired device has terminal control** with **Take control**, and `sidequest quest send` and handoffs to that quest are refused, from you or a supervisor. **Settings > General > Phone access** lists each controlled quest, also with **Take control**.
+
+## Keep the desktop reachable
+
+The phone shows **Offline** when it can't reach the desktop. Quitting Sidequest or letting the Mac sleep cuts the connection; reopening Sidequest restores it. A paired device stays signed in for 30 days from pairing; then pair it again.
+
+On macOS, set **Settings > General > Keep Awake** (also on the pairing card) to **While quests run or a phone is paired**. Closing a laptop's lid still sleeps the Mac. See [Keep Awake](/get-sidequest/docs/guides/settings/#keep-awake).
+
+## Revoke and turn off
+
+- **Revoke** beside a paired device ends its sessions.
+- **Turn off** revokes every paired device and stops phone access. With Tailscale, it also removes every serve entry that proxies to `127.0.0.1:7432`.
+
+## Team hosts
+
+Trinket can also sign in to a [team host](/get-sidequest/docs/advanced/team-host/) with your organization's account instead of a pairing code. A team host has no Sagas and no **Options** (quests start with the project's settings), and its quests can move to Active but not back to Backlog.

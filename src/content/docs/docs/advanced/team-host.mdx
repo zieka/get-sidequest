@@ -1,0 +1,141 @@
+---
+title: Team Host
+description: Run sidequest serve on an always-on machine to share quest boards and live agent sessions with a team, behind single sign-on.
+---
+
+A **team host** runs Sidequest as a service on an always-on machine. The service owns its own board, scheduler and agent sessions, and quests run in [remote machine](/get-sidequest/docs/advanced/remote-machines/) workspaces from templates the administrator approves. Teammates connect from a browser, [Sidequest Trinket](/get-sidequest/trinket/support/#connect-to-a-team-host) or `sidequest connect` (see [Connect](#connect)); disconnecting never stops a quest.
+
+:::caution
+The team host is a preview in 0.87; its general availability is undecided. To share your own desktop board with your own phone, use [Phone Access](/get-sidequest/docs/guides/phone-access/) instead.
+:::
+
+## Requirements
+
+- Sidequest, Git, SSH, tmux and the CLI of your workspace provider (Coder or DevPod) on the host.
+- A dedicated OS account (for example `sidequest`) with its own home, SSH configuration, provider login, and a checkout of each approved repository. Each checkout needs an `origin` without embedded credentials, and a base branch.
+- An OpenID Connect (OIDC) provider that supports the authorization code flow with S256 PKCE and the `openid` and `profile` scopes, and serves its endpoints over HTTPS.
+- An HTTPS reverse proxy on the same machine.
+
+## Configure
+
+Register a confidential OIDC web application with the callback `<public_url>/api/v1/auth/callback`. For a deployment under a path such as `/team`, include the path in both the public URL and the callback. Then write the host's configuration, for example `/etc/sidequest/team.toml`:
+
+```toml
+public_url = "https://quests.example.org"
+port = 7431
+data_dir = "/var/lib/sidequest/team"
+issuer = "https://login.example.org/realms/engineering"
+client_id = "sidequest"
+client_secret_env = "SIDEQUEST_OIDC_SECRET"
+admin_subjects = ["subject-of-initial-admin"]
+
+# Optional. The signed ID token must contain a groups array.
+group = "sidequest-team"
+group_scope = "groups"
+# Optional, for an issuer using a private certificate authority.
+# issuer_ca = "/etc/sidequest/identity-ca.pem"
+
+[templates.engineering]
+preset = "coder"
+
+[templates.engineering.commands]
+create = "coder create {name} --template engineering --use-parameter-defaults --yes && coder config-ssh --yes"
+
+[[projects]]
+id = "atlas"
+name = "Atlas"
+path = "/var/lib/sidequest/repos/atlas"
+templates = ["engineering"]
+```
+
+- `admin_subjects` names the first administrators by the identity provider's immutable subject.
+- `group` also lets members of that SSO group sign in, read from the ID token's `groups` claim; they see only projects they're invited to. Admins and invited members sign in whether or not they're in it. `group_scope` is an extra scope requested at sign-in so the provider includes `groups`.
+- `[templates.*]` are the approved workspace templates. Each takes a `preset` (`coder` or `devpod`) and optional `commands` that override that preset's command templates, with the same placeholders as [remote machine templates](/get-sidequest/docs/advanced/remote-machines/). `name` can't be set. A team workspace is named after the quest's id without hyphens (`{quest_compact}`), which fits Coder's 32-character limit.
+- `[[projects]]` lists each approved repository and the templates its quests may use.
+
+Restart the service to apply changes. The host creates `data_dir` with owner-only permissions; give an existing directory the same.
+
+### Workspace credentials
+
+Give the provider a service identity limited to the infrastructure this host manages, and give each workspace its own repository and agent credentials through the approved template or a secret broker. The host's OIDC secret, provider token and SSH identity stay with the service account; browser requests carry quest ids, never commands, paths or credentials.
+
+Team quests run Claude Code inside the workspace, so every template's image needs Git, tmux and Claude Code, plus a Claude Code credential.
+
+- **Coder:** provision the workspace agent, Git external authentication and agent credential in the template. If credentials arrive after creation, add a `ready` command that exits once they are available; Sidequest waits for it before the checkout and agent launch.
+- **DevPod:** use `preset = "devpod"`. The host refuses to start unless credential forwarding is off in the service account's DevPod context:
+
+```sh
+devpod context set-options \
+  -o SSH_INJECT_GIT_CREDENTIALS=false \
+  -o SSH_INJECT_DOCKER_CREDENTIALS=false \
+  -o SSH_AGENT_FORWARDING=false \
+  -o GIT_SSH_SIGNATURE_FORWARDING=false \
+  -o GPG_AGENT_FORWARDING=false
+```
+
+## Run
+
+```sh
+sidequest serve --config /etc/sidequest/team.toml
+```
+
+The service listens only on `127.0.0.1:<port>`; terminate HTTPS on the same machine. The proxy must forward WebSocket upgrades and keep the public URL's path prefix; Caddy does both by default:
+
+```text
+quests.example.org {
+    reverse_proxy 127.0.0.1:7431
+}
+```
+
+To run it under systemd, install the `sidequest` executable at `/usr/local/bin/sidequest` and save a unit such as `/etc/systemd/system/sidequest.service`, with the OIDC secret in an environment file only its administrator can read:
+
+```ini
+[Unit]
+Description=Sidequest team board
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sidequest
+Group=sidequest
+StateDirectory=sidequest
+WorkingDirectory=/var/lib/sidequest
+EnvironmentFile=/etc/sidequest/service.env
+ExecStart=/usr/local/bin/sidequest serve --config /etc/sidequest/team.toml
+Restart=on-failure
+RestartSec=3
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```sh
+sudo systemctl daemon-reload
+sudo systemctl enable --now sidequest
+```
+
+## Roles
+
+A project admin invites teammates by subject in **Project settings** and picks among the project's approved templates.
+
+| Role | Can |
+|------|-----|
+| **viewer** | See quests, diffs and terminal output |
+| **operator** | Also create, start, archive and reply to quests, and take terminal control |
+| **admin** | Also manage the project and its members, and permanently delete archived quests |
+
+Only one person types into a quest at a time; taking control from someone else is explicit. Removing a member ends their live access. An instance admin can revoke a single browser or iPhone session under **Signed-in devices**.
+
+## Connect
+
+- **Browser:** open the public URL.
+- **iPhone:** enter the public URL in Sidequest Trinket and sign in with your organization's account.
+- **Desktop:** `sidequest connect https://quests.example.org` opens a window on the team board. Launching Sidequest normally still opens your personal board.
+
+## Workspaces and data
+
+- Archiving a quest stops its workspace; deleting it cleans the workspace up. A failed launch can be retried and reuses the same workspace.
+- If the provider already has a workspace with a quest's name that Sidequest didn't record, the launch stops for an administrator to review.
+- Removing a project or template from the approved list suspends Sidequest's operations on its workspaces until it is approved again. Give a changed template a new id while workspaces still use the old one; otherwise the service won't start.
+- The board is `board.sqlite3` in `data_dir` (default `~/.sidequest/team/`). Back it up with a consistent SQLite backup. Its `host_audit` table records quest starts, archives, deletions and terminal control takeovers.

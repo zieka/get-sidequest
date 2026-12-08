@@ -106,13 +106,16 @@ sidequest quest edit [QUEST] [--title ...] [-d ...] [--model ...] [--effort ...]
 ```
 sidequest quest status [QUEST]
 sidequest quest read [QUEST] [-n LINES]
-sidequest quest send QUEST <TEXT | --file PATH | --choice N|LABEL | --enter>
+sidequest quest send QUEST [--interrupt] <TEXT | --file PATH>
+sidequest quest send QUEST <--choice N|LABEL | --enter>
 sidequest quest attention clear|set [QUEST]
 ```
 
 `status` says whether the agent is **working**, **idle** or **waiting** (a menu or question hides its prompt box; a numbered menu's options are listed) and whether its session is alive. `read` prints the last 100 lines of its screen (`-n` up to 1000).
 
-`send` pastes the text whole and presses Enter once the prompt box shows it. While a menu is up it refuses text: answer with `--choice`, preferably by label, since a number picks whatever holds that slot now. Exit `4` means the text was pasted but not submitted: never send it again; check with `read`, then `send --enter`. `send` refuses the quest it runs in.
+`send` pastes the text whole and presses Enter once the prompt box shows it. While a menu is up it refuses text: answer with `--choice`, preferably by label, since a number picks whatever holds that slot now. Exit `4` means the text was pasted but not submitted: never send it again; check with `read`, then `send --enter`. `send` refuses the quest it runs in, and any quest whose terminal a paired phone controls (see [Phone Access](/get-sidequest/docs/guides/phone-access/#who-has-control)).
+
+A message sent mid-turn usually waits until the agent reaches a pause. `--interrupt` stops a busy agent's turn first, with the agent's own stop key, waits for its prompt, then sends. It never sends a stop key to an idle agent or a menu. If the agent isn't idle within 10 seconds, it exits `1` and sends nothing. Claude Code, Codex, Copilot and OpenCode quests support it; Gemini and Shell or Terminal quests refuse it. `supervisor send` has no `--interrupt`.
 
 `attention clear` clears the card's needs-attention flag; `attention set` raises it to hand the quest to a person.
 
@@ -161,7 +164,7 @@ sidequest supervisor status | read [-n LINES] | send S ...
 | `--model` | `auto` uses the agent's default |
 | `--auto-answer on\|off` | Answer its active quests' prompts and menus |
 | `--auto-start on\|off` | Start whenever work is waiting (needs the window up and visible) |
-| `--pull-backlog on\|off`, `--ceiling N` | Start queued backlog quests, up to N (1--10) active at once |
+| `--pull-backlog on\|off`, `--ceiling N` / `--no-ceiling` | Start queued backlog quests, up to N (1--10) active at once, or with no limit |
 | `--close-quests on\|off`, `--close-conditions TEXT` | Complete quests that meet the conditions. `--close-conditions-file` reads a file or stdin |
 | `--extended-prompt on\|off`, `--extended-prompt-text TEXT` | Instructions added to its own. `--extended-prompt-file` reads a file or stdin |
 | `--reports-to S` / `--no-reports-to` | The supervisor that watches this one |
@@ -289,6 +292,15 @@ sidequest storage reclaim [--orphaned] [--completed] [--sessions] [--dry-run] [T
 ```
 
 `list` shows quest worktrees by size and orphaned `sq-` tmux sessions. `reclaim --orphaned` removes worktrees whose quest was deleted, `--completed` those of completed quests (their branches and commits stay), and `--sessions` stops orphaned tmux sessions. A live quest's worktree is never reclaimed. Run with `--dry-run` first.
+
+### Team host
+
+```
+sidequest serve --config PATH
+sidequest connect URL
+```
+
+`serve` runs a [team host](/get-sidequest/docs/advanced/team-host/) from an administrator's TOML configuration. `connect` opens a hosted board in a desktop window. Neither needs the app running.
 
 ### Inside a supervisor's session
 

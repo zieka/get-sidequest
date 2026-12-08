@@ -27,9 +27,17 @@ The editor used by "Open in Editor" throughout the app and when you click a file
 
 ### Preferred Terminal
 
-The terminal app used by "Open in Terminal": Terminal.app (default), iTerm2, Warp, Ghostty, WezTerm or Rio. WezTerm opens a new tab in the running instance. Hold **Option** on any "Open in" menu item to pick a different app for that one action.
+The terminal app used by "Open in Terminal": Terminal.app (default), iTerm2, Warp, Ghostty, WezTerm, Rio or Rex. WezTerm opens a new tab in the running instance. Hold **Option** on any "Open in" menu item to pick a different app for that one action.
 
 On Linux the value is used as a command name, falling back to gnome-terminal, konsole, xfce4-terminal or xterm.
+
+### Keep Awake
+
+macOS only. Stops the Mac idling to sleep while a quest's agent works: **Off** (default), **While quests run**, or **While quests run or a phone is paired**. Only quests on this Mac count, not remote quests or supervisors. The display still sleeps, and closing a laptop's lid still sleeps the Mac.
+
+### Phone access
+
+Pair an iPhone running Sidequest Trinket, over Tailscale or your own HTTPS address, and revoke paired devices. See [Phone Access](/get-sidequest/docs/guides/phone-access/).
 
 ### Setup Guide
 
@@ -152,6 +160,10 @@ With the id, a script that relays the question elsewhere can send the answer bac
 Use **Test Command** to verify it works before relying on it.
 
 A workspace or project can pick its own sound; see [Workspace and Project Defaults](#workspace-and-project-defaults). The bell button in the bottom toolbar mutes and unmutes sounds without changing these settings; the mute is kept across restarts.
+
+### Dock icon badge
+
+On by default. The Dock icon counts the quests under **Waiting on you** in the [Active quests](/get-sidequest/docs/advanced/multi-project/#seeing-everything-at-once) timeline.
 
 ## Model Providers
 

@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Gemini CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.86**.
+This documentation describes Sidequest **0.87**.
 
 ## Quick Links
 
@@ -17,10 +17,21 @@ This documentation describes Sidequest **0.86**.
 - [Sagas](/get-sidequest/docs/guides/sagas/) -- Saved agent workflows that run on a schedule, a new pull request or issue, or a click
 - [Journals](/get-sidequest/docs/guides/journals/) -- Automatic notes that later quests read as memory
 - [Sidequest CLI](/get-sidequest/docs/advanced/cli/) -- Drive the whole board from a terminal, for you, your scripts and your agents
+- [Phone Access](/get-sidequest/docs/guides/phone-access/) -- Answer, start and steer quests from your iPhone
 - [Remote Machines](/get-sidequest/docs/advanced/remote-machines/) -- Run quests over ssh, in Docker, devpod.sh or Coder
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.87:
+
+- **Phone access.** Pair an iPhone running Sidequest Trinket (not yet generally available) over Tailscale or your own HTTPS address, then answer waiting quests, start quests and run Sagas from it.
+- **Waiting on you.** The **Active quests** timeline lists quests waiting on you first, with what each asks, and the Dock icon counts them.
+- **Keep Awake** stops the Mac idling to sleep while quests run, or while a phone is paired.
+- **`sidequest quest send --interrupt`** stops a busy agent's turn before the message lands.
+- **Supervisors can run with no ceiling** on active quests, and a quest card's supervisor icon opens the supervisor's chat.
+- **Team host (preview).** `sidequest serve` shares quest boards with a team, behind single sign-on.
+- **Rex** as a preferred terminal.
 
 New in 0.86:
 
