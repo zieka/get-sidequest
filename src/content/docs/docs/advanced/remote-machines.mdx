@@ -21,7 +21,7 @@ A **remote** is a named set of command templates. Sidequest runs them on your ma
 1. Open **Settings** > **Remote machines**.
 2. Pick a preset, type a **Remote name** and click **Add remote**.
 3. The editor opens on the preset's templates. Fill in what your setup needs (an **ssh** remote needs **host**) and click **Save**.
-4. To test it, type a machine name or host on the remote's card and click **Check**. Sidequest runs `command -v` through the **exec** template and lists which of tmux, git, claude, codex, copilot, gemini and opencode it **Found** and which are **Missing**.
+4. To test it, type a machine name or host on the remote's card and click **Check**. Sidequest runs `command -v` through the **exec** template and lists which of tmux, git, claude, codex, copilot, agy and opencode it **Found** and which are **Missing**.
 
 Saving checks that **exec** and **exec_tty** contain `{command}` or `{command_ssh}`, and that a remote with **create** also has **delete**, so every machine it makes can be removed. Names are unique, ignoring case.
 
@@ -140,7 +140,7 @@ On the machine, Sidequest writes only to the checkout at **dir**, its tmux sessi
 | [Council](/get-sidequest/docs/guides/council/) | Shows **Local quests only** |
 | Live Stats | No Claude status line, so no Claude `/usage` there |
 | **Open in Editor**, **Open in File Manager**, **Open in Terminal** | Hidden, since the checkout is not on this machine |
-| Needs attention | Read from the agent's screen instead of the Stop hook; not available for Gemini CLI |
+| Needs attention | Read from the agent's screen instead of the Stop hook; not available for Antigravity CLI |
 | Sagas | Saga quests always run on this machine |
 | [Handoffs](/get-sidequest/docs/guides/handoffs/) | A remote quest can't be a handoff target |
 | `sidequest` and `sidequest-journal` | Not on the remote's `PATH`, so its agent can't drive the board or search journals |

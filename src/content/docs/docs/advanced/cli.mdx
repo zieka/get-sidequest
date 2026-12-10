@@ -58,7 +58,7 @@ Creates a quest in the **backlog** unless `--active` is given. It takes every op
 | `--pr N` | Required for `review` |
 | `--active` | Start now. Ignored when an enabled supervisor takes the quest, since it pulls it from the backlog |
 | `--base-branch`, `--plan` | `changes` only |
-| `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `gemini-cli`, `opencode` or `shell`. Default: the default agent setting |
+| `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `antigravity-cli`, `opencode` or `shell`. Default: the default agent setting |
 | `--model`, `--effort` | Overrides, as in the dialog |
 | `--account` | `claude-code` or `codex-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent |
 | `--run-on REMOTE` | A remote's id or name, or `local`. Default: the project's, else the workspace's, else this machine |
@@ -115,7 +115,7 @@ sidequest quest attention clear|set [QUEST]
 
 `send` pastes the text whole and presses Enter once the prompt box shows it. While a menu is up it refuses text: answer with `--choice`, preferably by label, since a number picks whatever holds that slot now. Exit `4` means the text was pasted but not submitted: never send it again; check with `read`, then `send --enter`. `send` refuses the quest it runs in, and any quest whose terminal a paired phone controls (see [Phone Access](/get-sidequest/docs/guides/phone-access/#who-has-control)).
 
-A message sent mid-turn usually waits until the agent reaches a pause. `--interrupt` stops a busy agent's turn first, with the agent's own stop key, waits for its prompt, then sends. It never sends a stop key to an idle agent or a menu. If the agent isn't idle within 10 seconds, it exits `1` and sends nothing. Claude Code, Codex, Copilot and OpenCode quests support it; Gemini and Shell or Terminal quests refuse it. `supervisor send` has no `--interrupt`.
+A message sent mid-turn usually waits until the agent reaches a pause. `--interrupt` stops a busy agent's turn first, with the agent's own stop key, waits for its prompt, then sends. It never sends a stop key to an idle agent or a menu. If the agent isn't idle within 10 seconds, it exits `1` and sends nothing. Claude Code, Codex, Copilot and OpenCode quests support it; Antigravity CLI and Shell or Terminal quests refuse it. `supervisor send` has no `--interrupt`.
 
 `attention clear` clears the card's needs-attention flag; `attention set` raises it to hand the quest to a person.
 

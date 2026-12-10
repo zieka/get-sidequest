@@ -11,7 +11,7 @@ The Welcome Bot lists them in three groups:
 
 | Group | Tool | Purpose |
 |-------|------|---------|
-| **Agents** | Claude Code, Gemini CLI, Codex CLI, Copilot CLI, OpenCode | Run your quests. You need at least one. |
+| **Agents** | Claude Code, Antigravity CLI, Codex CLI, Copilot CLI, OpenCode | Run your quests. You need at least one. |
 | **Foundations** | **git**, **tmux** | Required. git keeps each quest in its own worktree; tmux keeps sessions alive in the background. |
 | **Extras** | **GitHub CLI (gh)** | Optional but recommended -- enables issue browsing, PR badges, Review quests and cloning private repos |
 | | **Apple Foundation Models** (macOS) | Optional. Names quest branches on-device for free, before falling back to Claude. Listed only when Apple's `fm` tool is present. |
@@ -20,15 +20,17 @@ Install **Claude Code** even if you mostly run other agents: journals, handoffs,
 
 ### Agents
 
-All agents install through npm. Install and authenticate whichever you want to use, then point Sidequest at them in **Settings > Agent** if they are not found automatically:
+Antigravity CLI installs with Google's script; the others install through npm. Install and authenticate whichever you want to use, then point Sidequest at them in **Settings > Agent** if they are not found automatically:
 
 | Agent | Binary | Install |
 |-------|--------|---------|
 | Claude Code | `claude` | `npm install -g @anthropic-ai/claude-code` |
-| Gemini CLI | `gemini` | `npm install -g @google/gemini-cli` |
+| Antigravity CLI | `agy` | `curl -fsSL https://antigravity.google/cli/install.sh \| bash` |
 | Codex CLI | `codex` | `npm install -g @openai/codex` |
 | Copilot CLI | `copilot` | `npm install -g @github/copilot` |
 | OpenCode | `opencode` | `npm install -g opencode-ai` |
+
+The Antigravity script installs `agy` in `~/.local/bin`. If that isn't on your login shell's PATH, the Welcome Bot reports an error: add it to PATH or set the **CLI Path**.
 
 See [Agents and Models](/get-sidequest/docs/guides/agents-and-models/) for what each agent supports inside Sidequest.
 
