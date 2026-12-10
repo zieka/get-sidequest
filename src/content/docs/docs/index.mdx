@@ -3,9 +3,9 @@ title: Sidequest Documentation
 description: Learn how to use Sidequest to run and supervise parallel coding-agent sessions.
 ---
 
-Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Gemini CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
+Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.88**.
+This documentation describes Sidequest **0.89**.
 
 ## Quick Links
 
@@ -22,6 +22,13 @@ This documentation describes Sidequest **0.88**.
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.89:
+
+- **Antigravity CLI replaces Gemini CLI**, which Google stopped serving to personal Google sign-ins. Quests, settings and Saga steps that used Gemini CLI now use Antigravity CLI.
+- **Antigravity usage chip.** The bottom bar shows Antigravity CLI's weekly limit beside Claude's and Codex's. Chips now show each agent's icon instead of its name.
+- **Project tiles.** Each sidebar project has a colored initials tile, with a green dot while quests are active; the terminal header shows the same tile.
+- **Extension panels open without a quest.** Toolkit shows the selected project's skills; Live Stats and Council ask you to select a quest.
 
 New in 0.88:
 

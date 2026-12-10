@@ -1,6 +1,6 @@
 ---
 title: Agents and Models
-description: Run quests on Claude Code, Gemini CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude Code or Codex accounts with profiles.
+description: Run quests on Claude Code, Antigravity CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude Code or Codex accounts with profiles.
 ---
 
 import Mermaid from '../../../../components/Mermaid.astro';
@@ -12,12 +12,18 @@ Sidequest runs whichever coding-agent CLIs you have installed. Claude Code is th
 | Agent | Binary | Permission flags Sidequest passes | Plan mode | Model flag | Effort |
 |-------|--------|-----------------------------------|-----------|------------|--------|
 | **Claude Code** | `claude` | `--permission-mode auto` (default) or `--dangerously-skip-permissions` | `--permission-mode plan` | `--model` | `--effort` |
-| **Gemini CLI** | `gemini` | `--yolo` | `--approval-mode plan` | `-m` | none |
+| **Antigravity CLI** | `agy` | `--dangerously-skip-permissions` | `--mode plan` | `--model` | none |
 | **Codex CLI** | `codex` | `--dangerously-bypass-approvals-and-sandbox` (default) or `--approve-for-me` | `--sandbox read-only --ask-for-approval on-request` | `-m` | `-c model_reasoning_effort=...` |
 | **Copilot CLI** | `copilot` | `--allow-all` | `--plan` | `--model` | none |
 | **OpenCode** | `opencode` | none | none | `-m` | none |
 
 Every agent runs inside tmux via your login shell, so tools installed with nvm, mise and the like are found. Sidequest auto-accepts the "trust this folder" prompts Claude Code, Codex and Copilot show on first launch in a directory.
+
+### Antigravity CLI
+
+Antigravity CLI (`agy`) replaced Gemini CLI in 0.89, after Google stopped serving Gemini CLI to personal Google sign-ins. Quests, Saga steps, the default agent and the Council agent that used Gemini CLI now use Antigravity CLI. A Gemini model id carried over may be rejected at launch; set **Model** back to **Auto**. Sidequest doesn't announce the switch, and those quests fail to start until `agy` is [installed](/get-sidequest/docs/getting-started/setup/#agents) and signed in.
+
+Antigravity CLI may ask whether you trust each new worktree. Sidequest doesn't answer that prompt, so a quest started while you're away (by a Saga, the CLI or a supervisor) can wait on it until you do.
 
 ### Codex permissions
 
@@ -55,11 +61,11 @@ Typing **/** in the quest prompt lists the selected agent's own commands:
 
 - **Claude Code**: what the installed CLI reports -- built-in commands, skills and commands under their exact names (plugin skills as `/plugin:skill`), and agents (`@name`). Until Claude answers, or if it can't, the list shows the skills, commands and agents found on disk.
 - **Copilot CLI**: what `copilot help commands` reports.
-- **Codex CLI, OpenCode, Gemini CLI**: their built-in commands, from a list that ships with Sidequest. A command newer than that list isn't offered.
+- **Codex CLI, OpenCode, Antigravity CLI**: their built-in commands, from a list that ships with Sidequest. A command newer than that list isn't offered.
 
 Built-in commands are offered only when `/` starts the prompt; skills, commands and agents can go anywhere. Shell quests have no list.
 
-A prompt that starts with one of the agent's commands runs it when the quest launches, as it always did on Claude Code. On the other agents this skips Review quests, and Codex and OpenCode also need a quest with no context projects or attachments, plus a Codex prompt of at most 1000 characters or an OpenCode prompt that is the command alone. Otherwise the command reaches the model as text. Gemini's handling follows its documentation and hasn't been tested end to end. When the command runs, Codex and OpenCode start without Sidequest's context text (journal matches, context projects).
+A prompt that starts with one of the agent's commands runs it when the quest launches, as it always did on Claude Code. On the other agents this skips Review quests, and Codex and OpenCode also need a quest with no context projects or attachments, plus a Codex prompt of at most 1000 characters or an OpenCode prompt that is the command alone. Otherwise the command reaches the model as text. Antigravity's handling follows its documentation and hasn't been tested end to end. When the command runs, Codex and OpenCode start without Sidequest's context text (journal matches, context projects).
 
 ## Continuing after a usage limit
 
@@ -88,7 +94,7 @@ Open the collapsible **Advanced** section in the Create Quest or Edit Quest dial
 | Codex CLI | Discovered from `codex debug models` (falling back to Codex's `models_cache.json`) |
 | Copilot CLI | Presets: GPT-5.4, Claude Sonnet 4.6, Claude Sonnet 5 |
 | OpenCode | Discovered from `opencode models` |
-| Gemini CLI | none -- type a model id |
+| Antigravity CLI | none -- type a model id |
 
 Discovered lists refresh in the background when the picker opens and the list is empty or older than 12 hours; the **Refresh** row refetches on demand. A failed refresh keeps the cached list.
 

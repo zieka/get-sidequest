@@ -13,11 +13,11 @@ It reads Claude Code's own transcripts, subagent transcripts included, from `~/.
 
 ## Usage limits in the bottom bar
 
-The bottom bar shows a chip for each agent that has reported a usage limit: **Claude** and **Codex**. A chip reads the most-used limit and the time until it resets, for example `Claude 62% · 3h 12m`. It turns amber at 75%, bold at 90%.
+The bottom bar shows a chip for each agent that has reported a usage limit: Claude Code, Codex and Antigravity CLI. A chip shows the agent's icon, then the most-used limit and the time until it resets, for example `62% · 3h 12m`. It turns amber at 75%, bold at 90%.
 
-- Hover it for each limit window (**5-hour limit**, **Weekly limit**) with its percentage and reset time. When quests on more than one Claude account (the default included) have reported, each line names its [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
+- Hover it for the agent's name and each limit window (**5-hour limit**, **Weekly limit**) with its percentage and reset time. When quests on more than one Claude account (the default included) have reported, each line names its [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
 - Click it to open that agent's usage page on the web.
-- Claude's numbers come from the running Claude Code quests on this machine, so its chip shows only while one has reported. Codex's come from what Codex last recorded in your default Codex account (`~/.codex`, not its profiles) within the past week, so they can be old; the tooltip says **As of** when.
+- Claude's numbers come from the running Claude Code quests on this machine, so its chip shows only while one has reported. Codex's come from what Codex last recorded in your default Codex account (`~/.codex`, not its profiles) within the past week, so they can be old; the tooltip says **As of** when. Antigravity's weekly limit comes from `agy usage --json`, run every 15 minutes, every 5 while anything on this machine runs Antigravity CLI, and when you hover a reading over a minute old. It has no chip while `agy` is missing or signed out.
 
 ## Tabs
 

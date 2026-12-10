@@ -44,17 +44,20 @@ The project appears under its workspace using the directory name as its display 
 Workspaces                      <-- filter menu: with active quests, starred
   Search projects               <-- type to filter, Enter selects the top hit
   Home                          <-- built-in home-directory project
-  Acme                          <-- workspace (project count)
-    api-gateway  ★   main  ▶5   <-- project: star, branch, active-quest count
-    web-dashboard    main  ▶2
-  Personal
-    dotfiles         main
+  Acme                      2   <-- workspace, project count
+    [AG]• api-gateway ★     5   <-- project: tile, star, active-quest count
+          main                  <-- current branch
+    [WD]• web-dashboard     2
+          main
+  Personal                  1
+    [DO]  dotfiles
+          main
   + Add Workspace
 ```
 
 - Click a **workspace** name to expand or collapse it
 - Click a **project** to select it and open its quest log
-- Each project row shows its current branch, a green ▶ count of active quests, and -- on hover -- icons for the languages and frameworks Sidequest detected. A project whose quest needs your attention shimmers.
+- Each project row shows a colored tile with the project's initials (with a green dot while quests are active), the name, the current branch below it, the number of active quests on the right, and -- on hover -- icons for the languages and frameworks Sidequest detected. A project whose quest needs your attention shimmers.
 - Drag projects to reorder them within a workspace or move them to another workspace; drag workspace headers to reorder workspaces
 - Hover a workspace header for its **⋮** menu: **Add Project**, **Rename**, **Workspace Settings...**, **Delete** (deleting removes its projects and quests)
 

@@ -16,7 +16,7 @@
 
 ---
 
-Run parallel coding agents -- Claude Code, Gemini CLI, Codex CLI, Copilot CLI or OpenCode -- each in its own git worktree, supervise them automatically, and ship faster than ever.
+Run parallel coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI or OpenCode -- each in its own git worktree, supervise them automatically, and ship faster than ever.
 
 ## Install on macOS
 
