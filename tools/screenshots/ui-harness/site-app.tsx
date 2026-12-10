@@ -25,6 +25,7 @@ import {
   JOURNAL_HITS,
   NOW,
   PROJECTS,
+  QUESTIONS,
   QUESTS,
   QUEST_ISSUES,
   SAGAS,
@@ -149,6 +150,8 @@ const shim = installSiteShim(
       viewing_path: `${HOME}/.sidequest/worktrees/q-rate-limit`,
       merge_base: 'a1b2c3d',
     },
+    quest_question: ({ questId }: Record<string, unknown>) =>
+      QUESTIONS[String(questId)] ?? null,
     get_quest_worktree_path: ({ questId }: Record<string, unknown>) =>
       QUESTS.find((quest) => quest.id === questId)?.worktree_path ?? null,
     get_current_branch: 'main',

@@ -69,6 +69,7 @@ type QuestSpec = {
   activeFor?: number
   quietFor?: number
   needs_attention?: boolean
+  attention_reason?: string
   pr_number?: number | null
   supervisor_id?: string | null
   sort_order?: number
@@ -106,6 +107,9 @@ const questRow = (s: QuestSpec, i: number) => {
     updated_at: updated,
     activated_at: activated,
     needs_attention: s.needs_attention ? 1 : 0,
+    // A waiting quest went quiet when it asked.
+    attention_at: s.needs_attention ? updated : null,
+    attention_reason: s.attention_reason ?? null,
     sort_order: s.sort_order ?? i,
     completed_at: status === 'archived' ? NOW - (s.completedAgo ?? 3 * HOUR) : null,
     spawned_by_recurring_id: null,
@@ -264,7 +268,8 @@ const SPECS: QuestSpec[] = [
     title: 'Offline queue for order submissions',
     status: 'active',
     activeFor: 90 * MIN,
-    quietFor: 2 * MIN,
+    quietFor: 6 * MIN,
+    needs_attention: true,
     branch: 'feat/offline-queue',
   },
   { id: 'q-mob-2', project_id: 'p-mobile', title: 'Crash on rotate in the scanner screen' },
@@ -277,7 +282,9 @@ const SPECS: QuestSpec[] = [
     title: 'Supervisor board: show where a dragged quest will land',
     status: 'active',
     activeFor: 30 * MIN,
-    quietFor: 1 * MIN,
+    quietFor: 14 * MIN,
+    needs_attention: true,
+    attention_reason: 'Working with no new output for 10 min: "Bash(cargo test)"',
     branch: 'fix/drop-indicator',
   },
   { id: 'q-sq-2', project_id: 'p-sq', title: 'Windows build spike', type: 'research' },
@@ -372,9 +379,16 @@ export const WORKING = new Set([
   'q-jwt',
   'q-review-212',
   'q-web-1',
-  'q-mob-1',
   'q-sq-1',
 ])
+
+/** What each waiting quest asks (`quest_question`); a stall's reason is shown instead. */
+export const QUESTIONS: Record<string, string> = {
+  'q-flaky':
+    'The flake is a race: `checkout.test.ts` reads the order before the payment webhook commits it.\n\nShould I wait for the webhook, or stub the payment client?',
+  'q-mob-1':
+    'Where should queued orders live while offline?\n1. SQLite (survives app updates)\n2. MMKV (faster, simpler)\n3. Type something',
+}
 
 export const DIFF_STATS: Record<string, { additions: number; deletions: number }> = {
   'q-rate-limit': { additions: 412, deletions: 38 },
