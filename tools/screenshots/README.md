@@ -7,7 +7,7 @@ Tauri bridge and renders real components in a plain browser.
 
 ## One-time setup
 
-1. Check out Sidequest commit `28596355`, then copy `ui-harness/*` from this directory
+1. Check out Sidequest commit `85751f88` (v0.88.0), then copy `ui-harness/*` from this directory
    into `<sidequest-repo>/tools/ui-harness/`.
 2. In the Sidequest repo: `bun install`.
 
@@ -32,7 +32,7 @@ bun shoot.mjs quest-board.png "${C[@]}" "$Q" --crop 'section[aria-label="Quest L
 bun shoot.mjs terminal.png "${C[@]}" "$Q" --crop 'main[aria-label="Terminal and changes"]'
 bun shoot.mjs supervisor.png "${C[@]}" "$Q" --sel '[title="Supervisors"]' --crop '[role="dialog"]' --eval "$BL"
 bun shoot.mjs journals.png "${C[@]}" "$Q" --sel '[title="Search all journals"]' --crop '[role="dialog"]' --eval "$BL"
-bun shoot.mjs active-quests.png "${C[@]}" "$Q" --sel '[title="Active quests"]' --crop '[role="dialog"]' --eval "$BL"
+bun shoot.mjs active-quests.png "${C[@]}" "$Q" --sel '[aria-label^="Active quests"]' --crop '[role="dialog"]' --eval "$BL"
 bun shoot.mjs sagas.png "${C[@]}" "$Q" --sel '[title="Sagas"]' --crop '[role="dialog"]' --eval "$BL"
 bun shoot.mjs create-quest.png "${C[@]}" "$Q" --sel '[aria-label="Add quest to Active"]' --sel '#type' --crop '[role="dialog"]'
 ```
