@@ -15,7 +15,7 @@ Sidequest runs whichever coding-agent CLIs you have installed. Claude Code is th
 | **Antigravity CLI** | `agy` | `--dangerously-skip-permissions` | `--mode plan` | `--model` | none |
 | **Codex CLI** | `codex` | `--dangerously-bypass-approvals-and-sandbox` (default) or `--approve-for-me` | `--sandbox read-only --ask-for-approval on-request` | `-m` | `-c model_reasoning_effort=...` |
 | **Copilot CLI** | `copilot` | `--allow-all` | `--plan` | `--model` | none |
-| **OpenCode** | `opencode` | none | none | `-m` | none |
+| **OpenCode** | `opencode` | `--auto` (needs OpenCode 1.17.12 or later) | Launches without `--auto`, so OpenCode asks first | `-m` | none |
 
 Every agent runs inside tmux via your login shell, so tools installed with nvm, mise and the like are found. Sidequest auto-accepts the "trust this folder" prompts Claude Code, Codex and Copilot show on first launch in a directory.
 
@@ -45,7 +45,7 @@ Several features read Claude Code's transcripts or rely on its hooks, so they ap
 - **Automatic journals**, **Skip Auto-Journal** and **Handoff Quest**, and the "quest context" block injected at session start (other agents get the same context as plain prompt text, plus a hint about the `sidequest-journal` command; after a [leading slash command](#slash-commands-in-the-prompt) it follows the command, and Codex and OpenCode get none)
 - **Token statistics** in Live Stats and the deprecated Usage Dashboard, and **token budgets**
 
-**Resume** works for Claude Code and Codex. When a Worktree or Review quest restarts without its tmux session (after **Restart Session**, a reboot, or starting a backlog quest that kept its worktree), Claude Code resumes the quest's own conversation and runs `/recap`, so the terminal opens on a summary of where it left off; Codex runs `codex resume --last` in the worktree. Either resumes only if it was also the agent of the quest's last run there. Other agents start fresh with the prompt.
+**Resume** works for Claude Code and Codex. When a Worktree or Review quest restarts without its tmux session (after **Restart Session**, a reboot, or starting a backlog quest that kept its worktree), Claude Code resumes the quest's own conversation and runs `/recap`, so the terminal opens on a summary of where it left off (an [Interrupted](/get-sidequest/docs/getting-started/first-quest/#recovering-after-a-crash-or-reboot) quest is told to continue its cut-off turn instead); Codex runs `codex resume --last` in the worktree. Either resumes only if it was also the agent of the quest's last run there. Other agents start fresh with the prompt.
 
 Council briefings, journals, handoffs, the router and (as a fallback) branch naming use the `claude` binary themselves, so keep Claude Code installed even if your quests run on another agent. [Supervisors](/get-sidequest/docs/guides/supervisors/) can run on Claude Code, Codex, Copilot or OpenCode.
 

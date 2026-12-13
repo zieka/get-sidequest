@@ -1,6 +1,6 @@
 ---
 title: Sagas
-description: Save an agent workflow as a graph of steps, then run it by hand, on a schedule, or when a pull request or issue opens.
+description: Save an agent workflow as a graph of steps, then run it by hand, on a schedule, or on a GitHub event such as a new pull request, a review request or a mention.
 ---
 
 import Mermaid from '../../../../components/Mermaid.astro';
@@ -147,11 +147,13 @@ Pick **Starts** on the Start card:
 | **Manual dispatch** | When you click **Run** or use `sidequest saga run` | The inputs you fill in |
 | **On a schedule** | At each time the schedule names | Nothing, so the Saga can't have required inputs |
 | **When a pull request opens** | When a pull request opens in a watched project's GitHub repository | `number`, `title`, `url`, `author`, `branch`, `base`, `draft`, `repo` -- whichever the Saga's inputs declare |
+| **When your review is requested** | When someone asks you, by name, to review an open pull request in a watched project's GitHub repository | `number`, `title`, `url`, `author`, `repo` -- whichever the Saga's inputs declare |
+| **When mentioned in a pull request** | When a teammate's comment on an open pull request in a watched project's GitHub repository @-mentions you | `number`, `title`, `url`, `author`, `repo`, plus `comment`, `comment_url`, `comment_author` -- whichever the Saga's inputs declare |
 | **When an issue opens** | When an issue opens in a watched project's GitHub repository | `number`, `title`, `url`, `author`, `body`, `labels`, `repo` -- whichever the Saga's inputs declare |
 
 **Run** starts any Saga by hand, whatever its Start says.
 
-A schedule or event starts runs only once the Saga is [published](#versions), and always runs the newest published version: editing the draft, its Start included, changes nothing until you publish. Select the Start step to see what is in effect -- **Run v1.0.0 on its schedule** (or **for each pull request** / **for each issue**) with a switch, the next run, the last start, and **Passed over…** when one was skipped. The card in the list has the same switch. Turning it back on starts from then: anything that came due or opened while it was off is passed over.
+A schedule or event starts runs only once the Saga is [published](#versions), and always runs the newest published version: editing the draft, its Start included, changes nothing until you publish. Select the Start step to see what is in effect -- **Run v1.0.0 on its schedule** (or **for each pull request**, **for each review request**, **for each mention** or **for each issue**) with a switch, the next run, the last start, and **Passed over…** when one was skipped. The card in the list has the same switch. Turning it back on starts from then: anything that came due or opened while it was off is passed over.
 
 ### Schedules
 
@@ -168,15 +170,23 @@ The card shows **Next run…**. Sidequest checks schedules once a minute:
 - While a run the schedule started is still open, the next time is passed over. A new Quest step is done when its quest is completed, so a daily Saga holds the next day's run until someone completes the quest, a supervisor closes it, or you cancel the run.
 - **After a number of runs** counts runs actually made, not dates that passed while it was off.
 
-### Pull requests and issues
+### GitHub events
 
-Sidequest looks for new pull requests or issues once a minute with `gh`, which must be installed and signed in.
+Sidequest looks for new pull requests, issues, review requests and mentions once a minute with `gh`, which must be installed and signed in. "You" is the account `gh` is signed in as.
 
 - **Watch another project** adds a repository; **Stop watching this project** removes one. A step in a watched project works in the project the pull request or issue opened in.
-- Only ones opened after watching began count. Publishing, turning the switch on or picking another project starts nothing for those already open.
+- Only ones after watching began count. Publishing, turning the switch on or picking another project starts nothing for those already there.
 - Each new one starts a run, at most three a minute per Saga.
-- **Also for draft pull requests** (side panel, on by default). With it off, a draft starts its run when marked ready.
+- **Also for draft pull requests** (side panel, on by default, **When a pull request opens** only). With it off, a draft starts its run once it is marked ready for review, including a draft already open when watching began (if among the newest 50). Each pull request runs once, however often it flips between draft and ready.
 - Closed or merged ones start nothing.
+
+**Review requests** count only a request for you by name, not for a team you are on. A request taken back before the next look starts nothing; asked again, it runs again.
+
+**Mentions** count only in pull request comments written by the repository's owners, members and collaborators, other than you, outside code and quoted lines. Bots, review comments, inline comments on the diff, and a mention edited into a comment written before watching began start nothing. Each mention runs once, so a busy thread can start several runs.
+
+Sidequest reads the newest 100 events or comments per repository at each look. One pushed out of those 100 between looks (a busy repository, Sidequest closed or the Mac asleep) is missed.
+
+Before a run starts, Sidequest removes zero-width, bidi-control and tag characters from the event's input, since they can hide instructions. The run's **History** says **Run created; removed N hidden characters from its input** when it removed any.
 
 ## Versions
 
@@ -201,17 +211,30 @@ Publish is off while the Saga has errors (**Fix the issues first**) or nothing c
 
 Click **Run** on a card or in the editor. A Saga with inputs asks for them first (**Start run**). The run opens on its graph, each step marked **Not started**, **Waiting for its agent**, **Done**, **Failed**, **Skipped** or **Canceled**. A waiting card says what it waits on, such as **Waiting for you** or **Waiting until…**.
 
-The run panel shows the run's status, what started it (its schedule, a pull request, an issue or another Saga), **Waiting on…**, the **Result** and a **History** of events. Select a step to see what it was **Given** and what it **Reported**, with **Open its quest** (or **Open its run** for a Run Saga step).
+The run panel shows the run's status, what started it (its schedule, a pull request, a review request, a mention, an issue or another Saga), **Waiting on…**, the **Result** and a **History** of events. Select a step to see what it was **Given** and what it **Reported**, with **Open its quest** (or **Open its run** for a Run Saga step). **Preview** beside a value opens it over the graph as a readable document, markdown rendered; Esc closes it.
 
 - **Runs** in the editor header lists past runs.
 - **Cancel run** stops the run; its quests stay as they are.
+- **Resume** continues a failed or canceled run. See [Resuming a run](#resuming-a-run).
 - **Back to editing** returns to the draft.
 - **Report by hand** is for an agent that finished without reporting: paste the result (**Report result**) or say why it couldn't be done (**Report as failed**).
 - If a step's agent session isn't running (after a reboot, say), the step keeps waiting. Open its quest to start the agent again.
 
+### Resuming a run
+
+**Resume** (in the run panel, or the icon on the run's row under **Runs**) opens a failed or canceled run again where it stopped. It runs the version, projects and supervisors the run started with, not the draft.
+
+- Finished steps keep their results, and later steps read them.
+- The step that failed runs again, and so does each step the run canceled or never reached. A failure an **error** exit handled stays: its route was taken.
+- A failed Quest step gets a new quest. The old one is left as it is, and a report from it no longer counts.
+- A canceled Quest step whose quest is still open waits on that quest again. A report its agent sent while the run was stopped was refused: have it report again, or use **Report by hand**.
+- A Command step runs again from the start, including one cut off when the app quit.
+- A Wait or Human input step starts over.
+- A run that failed because it reached no End has nothing left to run: start a new one.
+
 ### Human input
 
-When a run reaches a Human input step, the Sagas button shows an orange dot and a notification says which Saga needs you. The run panel shows the question, any form, **Approve**, and **Decline** with an optional reason. Values that don't fit the form are refused. Only the app answers -- there is no CLI for it, so an agent can't approve its own work.
+When a run reaches a Human input step, the Sagas button shows an orange dot and a notification says which Saga needs you. The run panel shows the question (as markdown, with its own **Preview**), any form, **Approve**, and **Decline** with an optional reason. Values that don't fit the form are refused. Only the app answers -- there is no CLI for it, so an agent can't approve its own work.
 
 ## Supervisors in Sagas
 
@@ -247,6 +270,7 @@ sidequest saga list                                # each Saga and what starts i
 sidequest saga run 'Code review' --input '{"pullRequest": 12}'
 sidequest saga status 3f2a9c1e                     # a run, its steps and their quests
 sidequest saga cancel 3f2a9c1e
+sidequest saga resume 3f2a9c1e                     # a failed or canceled run, from where it stopped
 sidequest saga trigger 'Nightly triage' --enabled off
 sidequest saga report --result '{"approved": true}'   # from a step's quest
 ```
