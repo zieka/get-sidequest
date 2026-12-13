@@ -13,7 +13,7 @@ Sidequest talks to GitHub through the `gh` CLI. Install it, run `gh auth login`,
 | Browse open issues and start quests from them | Project menu > **Issues...** |
 | Use issues as quest prompts, one quest per issue or one for all | Create Quest > **GitHub Issues** |
 | Review a pull request in an isolated worktree | Project menu > **Review Pull Request...**, or a **Review** quest |
-| Start a Saga when a pull request or issue opens | A [Saga](/get-sidequest/docs/guides/sagas/)'s Start card > **Starts** > **When a pull request opens** / **When an issue opens** |
+| Start a Saga when a pull request or issue opens, your review is requested, or a pull request comment mentions you | A [Saga](/get-sidequest/docs/guides/sagas/#github-events)'s Start card > **Starts** |
 | Issue and pull-request badges on quest cards | Quest log |
 | Images attached to private-repo issues | Issue details |
 
@@ -32,6 +32,10 @@ Tick **GitHub Issues** in the Create Quest dialog to search and select open issu
 
 - **One quest per issue** (default) -- creates one quest for each; the button reads **Create N Quests**.
 - **One quest for all selected issues** -- a single quest whose prompt covers them all.
+
+### Hidden characters in issues
+
+Zero-width, bidi-control and tag characters can hide instructions in an issue. Sidequest removes them from the title and the prompt it builds (Create Quest, **Start quest** or `sidequest quest create`) and tells the agent how many. Comments the agent fetches itself aren't cleaned.
 
 ## Badges on quest cards
 

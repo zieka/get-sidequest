@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.89**.
+This documentation describes Sidequest **0.90**.
 
 ## Quick Links
 
@@ -14,7 +14,7 @@ This documentation describes Sidequest **0.89**.
 - [Quest Types](/get-sidequest/docs/guides/quest-types/) -- Worktree, Current Branch and Review quests
 - [Agents and Models](/get-sidequest/docs/guides/agents-and-models/) -- Pick an agent, a model and an effort level, or let the smart router choose
 - [Supervisors](/get-sidequest/docs/guides/supervisors/) -- Group quests under an agent that answers prompts and pulls work from a queue
-- [Sagas](/get-sidequest/docs/guides/sagas/) -- Saved agent workflows that run on a schedule, a new pull request or issue, or a click
+- [Sagas](/get-sidequest/docs/guides/sagas/) -- Saved agent workflows that run on a schedule, a GitHub event, or a click
 - [Journals](/get-sidequest/docs/guides/journals/) -- Automatic notes that later quests read as memory
 - [Sidequest CLI](/get-sidequest/docs/advanced/cli/) -- Drive the whole board from a terminal, for you, your scripts and your agents
 - [Phone Access](/get-sidequest/docs/guides/phone-access/) -- Answer, start and steer quests from your iPhone
@@ -22,6 +22,16 @@ This documentation describes Sidequest **0.89**.
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.90:
+
+- **Interrupted quests.** At startup, Sidequest marks active quests that a crash or reboot left without a session: **Interrupted** when a Claude Code turn was cut off, **Not running** otherwise. **Resume Turn** on a card, or **Resume N interrupted quests** in Active quests, continues the cut-off turn.
+- **Saga triggers for review requests and mentions.** A Saga can start when someone requests your review on a pull request, or a teammate @-mentions you in a pull request comment.
+- **Resume a Saga run** that failed or was canceled, from the step that stopped it. Finished steps keep their results.
+- **Saga run values preview** as readable documents, and Human input questions render as markdown.
+- **Recent** project filter in the sidebar, with its lookback set in **Settings > General**.
+- **Hidden characters removed.** Zero-width, bidi-control and tag characters are stripped from issue text, Saga event input and text pasted into prompt fields, and Sidequest says how many.
+- **OpenCode quests launch with `--auto`**, so they no longer stop at every permission prompt. OpenCode 1.17.12 or later is required.
 
 New in 0.89:
 

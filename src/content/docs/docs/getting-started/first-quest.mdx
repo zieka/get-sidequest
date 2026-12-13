@@ -30,6 +30,7 @@ See [Quest Types](/get-sidequest/docs/guides/quest-types/) for the full comparis
    - For **Worktree**: pick a **Base Branch** (usually `origin/<current branch>`, fetched fresh when the quest starts). Optionally check **Start in plan mode** so the agent proposes changes before executing them
    - For **Review**: select an open **Pull Request** and, if you like, edit the **Review Prompt**
    - Write a **Prompt** describing the task. Markdown is styled as you type. Press **Enter** to create, **Shift+Enter** for a new line
+     Text you paste or drop into a prompt loses any zero-width, bidi-control and tag characters, which can hide instructions; a notice says how many were removed.
 4. Click **Create Quest**
 
 The dialog has more options when you need them:
@@ -73,7 +74,9 @@ Each card shows the title, then one status line prefixed with how long the quest
 | **Working** (green, pulsing) | The agent's process is busy right now |
 | **Idle** | The session is alive but quiet |
 | **Needs attention** (orange) | The agent stopped and is waiting for you (requires the Claude Code hook from Settings > Notifications), or it stalled (see below). Hover the status to read why, when Sidequest gave a reason |
+| **Interrupted** | A crash or reboot ended the session in the middle of a Claude Code turn. See [Recovering after a crash or reboot](#recovering-after-a-crash-or-reboot) |
 | **Ready to close** | The quest's pull request has been merged |
+| **Not running** | The session was gone when Sidequest started, and no cut-off Claude Code turn was found |
 | **Stale** | No activity for a long while |
 
 After the status, a Claude Code quest on this machine shows its **context gauge**: how full its context window is ("unknown" until Claude's next reply after a launch or resume), and, when it sits idle with 200k or more tokens of context, about how many minutes until Claude compacts it unless you reply. The gauge turns amber at 75% or under 10 minutes to compaction.
@@ -96,9 +99,20 @@ The header above the terminal shows the workspace, project and quest, the branch
 
 The tmux session persists if you switch to another quest or close the app. When you come back, Sidequest reattaches to the existing session.
 
+### Recovering after a crash or reboot
+
+A reboot (a macOS update, say) or a crash ends every quest's tmux session. When Sidequest next starts, it marks each active quest on this machine that has no session:
+
+- **Interrupted** -- a Claude Code Worktree or Review quest whose last turn was cut off mid-work.
+- **Not running** -- any other quest without a session, including every other agent's, since only Claude Code's transcript says whether a turn was cut off.
+
+To continue an Interrupted quest, click **Resume Turn** in its menu (it resumes in the background) or open the quest. Claude Code reopens the conversation and is told its last turn was cut off, so it carries on instead of summarizing. **Resume N interrupted quests** at the top of **Active quests** does this for all of them, 3 seconds apart. A Not running quest starts again when you click it, as before.
+
+Marks are set only at startup: a session that dies while Sidequest is open gets none, and remote quests are never marked.
+
 ### The quest menu
 
-Right-click a card (or click its **⋯** button) for: **Copy Quest Prompt**, **Open in Editor**, **Open in File Manager**, **Open in Terminal**, **Git Log...**, **Open Remote**, **Move to Active** / **Move to Backlog**, **Add to Supervisor**, **Make Journal Entry**, **Skip Auto-Journal**, **Handoff Quest**, **Restart Session** and **Complete Quest**. **Skip Auto-Journal** and **Handoff Quest** appear for Claude Code quests only, and **Add to Supervisor** not for Shell quests.
+Right-click a card (or click its **⋯** button) for: **Copy Quest Prompt**, **Open in Editor**, **Open in File Manager**, **Open in Terminal**, **Git Log...**, **Open Remote**, **Move to Active** / **Move to Backlog**, **Add to Supervisor**, **Make Journal Entry**, **Skip Auto-Journal**, **Handoff Quest**, **Resume Turn**, **Restart Session** and **Complete Quest**. **Skip Auto-Journal** and **Handoff Quest** appear for Claude Code quests only, **Resume Turn** for Interrupted quests only, and **Add to Supervisor** not for Shell quests.
 
 ### Completing a Quest
 
