@@ -39,7 +39,7 @@ Each Saga is a card showing:
 - an on/off switch, for a published Saga that starts on a schedule or an event;
 - **Run** (the play button) and **More**, with **Choose cover art**, [export](#export-and-import) and **Delete**.
 
-Above the cards are **Search Sagas**, **Group by** (**Trigger** or **Color**; your choice is kept), a **Projects** filter (**All projects**, one project, or **No project yet**), [**Describe a Saga**](#describe-a-saga), [**Import**](#export-and-import) and **New Saga** (**New Saga in** _project_ while filtered).
+Above the cards are **Search Sagas**, **Group by** (**Trigger** or **Color**; your choice is kept), a **Projects** filter (**All projects**, one project, or **No project yet**), [**Import**](#export-and-import) and [**New Saga**](#describe-a-saga) (**New Saga in** _project_ while filtered).
 
 Deleting a Saga removes its versions and run history. Quests its runs started stay on the board.
 
@@ -47,12 +47,12 @@ Deleting a Saga removes its versions and run history. Quests its runs started st
 
 ## Building a Saga
 
-**New Saga** opens the editor on a starter graph: a **Start** set to **Manual dispatch**, one **Quest** step and an **End**, already wired. The draft saves as you edit, errors and all.
+**New Saga** opens the [**Describe a Saga**](#describe-a-saga) dialog. Its **Start with a blank Saga** button opens the editor on a starter graph instead: a **Start** set to **Manual dispatch**, one **Quest** step and an **End**, already wired. The draft saves as you edit, errors and all.
 
 - **Add step** (top left of the canvas) adds any step, or a supervisor.
 - Hover a card to see its actions and a **+** on each exit; **+** adds the next step, already wired. Drag from an exit to another card to wire it by hand.
 - Each card edits its everyday settings in place. Its actions include **Duplicate step** and **Advanced settings**, which opens the rest in the side panel.
-- With no step selected, the side panel shows **Saga settings**: **Description**, **Outputs**, **Projects** and **Supervisors** (which supervisor fills each supervisor card on this machine -- not part of the Saga itself) and **Versions**. Each project or supervisor the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
+- With no step selected, the side panel shows **Saga settings**: **Description**, [**Quest group**](#quest-groups), **Outputs**, **Projects** and **Supervisors** (which supervisor fills each supervisor card on this machine -- not part of the Saga itself) and **Versions**. Each project or supervisor the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
 - The header shows **No issues** or **N issues** (click one to select its step), then **Runs**, **Export JSON**, **Publish** and **Run**. A Saga with errors can't be run or published.
 - A [chat](#chat-with-an-agent) under the graph changes the Saga as you ask.
 
@@ -73,9 +73,11 @@ Each save the agent makes replaces the whole draft, edits made in the editor mea
 
 ### Describe a Saga
 
-**Describe a Saga** builds the draft from words instead of a blank graph. Say what it should do, pick a **Project**, and click **Build it**. Sidequest creates the Saga with that project in its `project` slot and opens the editor with its [chat](#chat-with-an-agent) already working on your description; answer the agent's questions there.
+**New Saga** opens this dialog, which builds the draft from words instead of a blank graph. Say what it should do, pick a **Project**, and click **Build it**. Sidequest creates the Saga with that project in its `project` slot and opens the editor with its [chat](#chat-with-an-agent) already working on your description; answer the agent's questions there.
 
 The agent doesn't publish or run the Saga. A step that needs another project gets its own slot, and the agent tells you to fill it.
+
+**Start with a blank Saga** skips the agent. The blank Saga's project slot is the project the list is filtered to, not the dialog's **Project**; with no filter, the slot starts empty.
 
 ### Export and import
 
@@ -101,7 +103,7 @@ A step that fails with something wired to its **error** exit sends the run down 
 
 ### Quest steps
 
-The quest's prompt is the step's prompt; its title is the step's name unless **Quest title** is set. Advanced settings also hold **Supervisor**, **Effort**, **Token budget**, and for Worktree steps **Base branch** and **Start in plan mode**.
+The quest's prompt is the step's prompt; its title is the step's name unless **Quest title** is set. Advanced settings also hold **Quest group** (see [Quest groups](#quest-groups)), **Supervisor**, **Effort**, **Token budget**, and for Worktree steps **Base branch** and **Start in plan mode**.
 
 **Done when** decides when the step finishes:
 
@@ -116,6 +118,16 @@ Only a step that reports gives later steps values to read. Its quest stays on th
 Step quests always run on this machine, even in a project set to run on a remote. A Review step's pull request must be open and not from a fork.
 
 **Run step** on a Quest card runs that step of the draft alone, with values you type standing in for what earlier steps would give. A step that reads a Condition, Wait, Command, Guard or Human input result can't run alone: run the whole Saga.
+
+#### Quest groups
+
+A step's quest can join a [Quest Log group](/get-sidequest/docs/guides/quest-types/#quest-groups) by name. Sidequest finds the group in the step's project (ignoring case) or makes one there.
+
+- **Quest group** in Saga settings applies to every Quest step without its own. It may read only `{{input.<name>}}` and `{{run.id}}`: `PR {{input.pullRequest}}` gives each pull request its own group, `{{run.id}}` each run.
+- **Quest group** in a step's Advanced settings overrides the Saga's for that step. Like its prompt, it may also read earlier steps' results.
+- A name that renders empty leaves the quest ungrouped; the step still runs.
+
+Sidequest versions before 0.91 reject a Saga that sets either field.
 
 ### Inputs, outputs and references
 

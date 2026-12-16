@@ -26,8 +26,7 @@ See [Quest Types](/get-sidequest/docs/guides/quest-types/) for the full comparis
 1. Select a project in the sidebar
 2. Click the **+** next to **Active** to start the quest immediately, or the **+** next to **Backlog** to queue it
 3. In the **Create Quest** dialog, settings sit on the left and the prompt on the right (stacked in a narrow window):
-   - Choose a **Type**
-   - For **Worktree**: pick a **Base Branch** (usually `origin/<current branch>`, fetched fresh when the quest starts). Optionally check **Start in plan mode** so the agent proposes changes before executing them
+   - Choose a **Type**. A **Worktree** quest branches from `origin/<current branch>` by default, fetched fresh when the quest starts; pick another **Base Branch** under **Advanced**
    - For **Review**: select an open **Pull Request** and, if you like, edit the **Review Prompt**
    - Write a **Prompt** describing the task. Markdown is styled as you type. Press **Enter** to create, **Shift+Enter** for a new line
      Text you paste or drop into a prompt loses any zero-width, bidi-control and tag characters, which can hide instructions; a notice says how many were removed.
@@ -43,7 +42,11 @@ The dialog has more options when you need them:
 - **Agent** -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI, OpenCode, or **Shell** for a plain terminal (the prompt becomes an optional **Name** and agent-only options hide). For a shell in a new worktree, pick the **Terminal** type instead; it hides **Agent**.
 - **Account profile** -- shown once you have added a [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) for the selected agent (Claude Code or Codex).
 - **Supervisor** -- preset to the project's default supervisor, if one is set; hand the quest to a [supervisor](/get-sidequest/docs/guides/supervisors/) that answers its prompts and pulls it from the queue.
-- **Advanced** -- a **Token budget** that stops a Claude Code Worktree or Review quest at the next turn boundary once it has used that many tokens, and **Model** and **Effort** to override the smart router's choice. See [Agents and Models](/get-sidequest/docs/guides/agents-and-models/).
+- **Advanced** -- folded by default:
+  - **Base Branch** (Worktree and Terminal) -- the branch the new worktree is forked from.
+  - **Group** -- put the quest in a [Quest Log group](/get-sidequest/docs/guides/quest-types/#quest-groups), existing or **+ New Group…**.
+  - **Start in plan mode** (Worktree with an agent) -- the agent proposes changes before making them.
+  - For agents only: a **Token budget** that stops a Claude Code Worktree or Review quest at the next turn boundary once it has used that many tokens, and **Model** and **Effort** to override the smart router's choice. See [Agents and Models](/get-sidequest/docs/guides/agents-and-models/).
 
 ## Quest Lifecycle
 

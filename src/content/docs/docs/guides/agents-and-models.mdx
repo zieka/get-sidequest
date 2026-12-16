@@ -31,7 +31,7 @@ Codex quests run without approval prompts or sandbox by default, like Claude Cod
 
 ### Shell
 
-Pick **Shell** as the agent to get a plain terminal: your login shell in the project checkout (Current Branch) or the pull request's worktree (Review). For one in a new worktree, or in a plain directory project such as Home (whose Agent picker has no Shell), pick the **Terminal** [type](/get-sidequest/docs/guides/quest-types/#terminal), which saves as a quest running Shell. The prompt field becomes **Name (optional)**, and agent-only options (plan mode, context projects, attachments, GitHub issues, supervisor, **Advanced**) are hidden. Shell quests, Terminal ones included, can't be handed off or supervised, and Changes panel comments don't apply. Shell is offered for quests only, not as the default agent.
+Pick **Shell** as the agent to get a plain terminal: your login shell in the project checkout (Current Branch) or the pull request's worktree (Review). For one in a new worktree, or in a plain directory project such as Home (whose Agent picker has no Shell), pick the **Terminal** [type](/get-sidequest/docs/guides/quest-types/#terminal), which saves as a quest running Shell. The prompt field becomes **Name (optional)**, and agent-only options (plan mode, context projects, attachments, GitHub issues, supervisor, and **Token budget**, **Model** and **Effort**) are hidden. **Advanced** still holds **Group**, plus **Base Branch** for Terminal. Shell quests, Terminal ones included, can't be handed off or supervised, and Changes panel comments don't apply. Shell is offered for quests only, not as the default agent.
 
 ### What only works with Claude Code
 
@@ -84,7 +84,7 @@ Claude Code supervisors always run with `--dangerously-skip-permissions`.
 
 ## Models and effort
 
-Open the collapsible **Advanced** section in the Create Quest or Edit Quest dialog. It holds **Token budget**, **Model** and **Effort**; Edit Quest opens it by itself when any of them is set.
+Open the collapsible **Advanced** section in the Create Quest or Edit Quest dialog. It holds **Token budget**, **Model** and **Effort**, below **Base Branch**, **Group** and **Start in plan mode** (Create Quest) or **Group** (Edit Quest). Edit Quest opens it by itself when a token budget, model or effort is set.
 
 **Model** is a searchable combobox. It groups **Recently used** models (the last five per agent), **Presets**, and for Codex and OpenCode a **Discovered** list read from the CLI itself. You can also type any model id; Sidequest passes it through as-is and warns that it is not a known model for this agent.
 

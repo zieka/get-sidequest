@@ -41,7 +41,7 @@ The project appears under its workspace using the directory name as its display 
 ## Sidebar Structure
 
 ```
-Workspaces                      <-- filter menu: with active quests, starred, recent
+Workspaces                      <-- filter menu: active quests, starred, recent, needs attention
   Search projects               <-- type to filter, Enter selects the top hit
   Home                          <-- built-in home-directory project
   Acme                      2   <-- workspace, project count
@@ -63,9 +63,28 @@ Workspaces                      <-- filter menu: with active quests, starred, re
 
 ### Finding projects quickly
 
-- **Search projects** -- type to filter by name across all workspaces. Enter selects the top match; Esc clears.
+- **Search projects** -- type to filter across all workspaces. Enter selects the top match; Esc clears. See [Search syntax](#search-syntax).
 - **Star** a project from its right-click menu. Starred projects show an amber star.
-- The **Filter projects** menu in the sidebar header has **With active quests**, **Starred** and **Recent (24 hours)**. **Recent** keeps projects with an active quest or any quest activity inside the window, which you set in [Settings > General > Recent Projects](/get-sidequest/docs/guides/settings/#recent-projects). Check any combination; the button is highlighted while a filter is on.
+- The **Filter projects** menu in the sidebar header has **With active quests**, **Starred**, **Recent (24 hours)** and **Needs attention**. Check any combination; the button is highlighted while a filter is on.
+  - **Recent** keeps projects with an active quest or any quest activity inside the window, which you set in [Settings > General > Recent Projects](/get-sidequest/docs/guides/settings/#recent-projects).
+  - **Needs attention** keeps projects with an active or backlog quest that needs your attention. The project you are in stays listed after you answer its quest, until you select another.
+
+### Search syntax
+
+Search matches project and workspace names, ignoring case. Every term must match; wrap a phrase in double quotes. While you type, the search replaces the **Filter projects** menu's filters; clear it to bring them back.
+
+| Search | Shows |
+|--------|-------|
+| `frontend` | Projects with `frontend` anywhere in their name or their workspace's name |
+| `workspace:frontend moderne` | Projects matching `moderne` in the workspace named exactly Frontend |
+| `-workspace:"Frontend Tools" moderne` | Matches for `moderne` outside the Frontend Tools workspace |
+| `is:starred has:active` | Starred projects with active quests |
+| `has:attention` | Projects with an active or backlog quest that needs attention |
+| `has:runs` | Projects with a quest that is active or has been started, among those still on record |
+| `is:recent` | Projects in the **Recent** window |
+| `recent:7d -recent:24h` | Activity in the last week but none in the last day |
+
+Put `-` before any qualifier to exclude its matches. `recent:` takes whole hours (`h`), days (`d`) or weeks (`w`). A project with an active quest counts as recent in every window.
 
 ### Project menu
 
