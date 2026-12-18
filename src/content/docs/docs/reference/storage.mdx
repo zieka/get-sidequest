@@ -25,7 +25,7 @@ Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced
 | `attachments/<quest-id>/` | Files attached to a quest's prompt | Deleted with the quest |
 | `quest-context/<quest-id>.json` | The context block injected at session start | Deleted with the quest |
 | `quest-prompt/<quest-id>.md` | The prompt handed to an agent started through a Launch Template | Deleted with the quest |
-| `quest-status/` | What a Claude Code quest's statusline last reported (`<quest-id>.json`), and your own statusline command it chains to (`<quest-id>.statusline`) | Deleted with the quest |
+| `quest-status/` | What a Claude Code quest's statusline last reported (`<quest-id>.json`), and your own statusline command it chains to (`<quest-id>.statusline`); `account-limits.json` keeps each Claude account's [usage limits](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) after its quests end | A quest's files are deleted with the quest; a kept reading once its limit resets |
 | `remote/<quest-id>/` | Control socket and mirrored transcripts of a quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/) | Deleted with the quest |
 | `journal/<project>/` | Journal entries (`archive/` holds retired ones) | Journal Retention |
 | `journal-index.db` | Full-text search index over journals (disposable) | `sidequest-journal reindex` rebuilds it |
@@ -33,6 +33,7 @@ Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced
 | `council/<quest-id>.md` | Council briefings | Removed when the council session is cleaned up |
 | `profiles/<name>/` | One Claude Code config directory per profile | Deleting the profile |
 | `codex-profiles/<name>/` | One Codex home (`CODEX_HOME`) per profile | Deleting the profile |
+| `antigravity-profiles/<name>/` | One Antigravity CLI directory (`--gemini_dir`) per profile, its sign-in included | Deleting the profile |
 | `saga-chat/` | Working directory of a [Saga chat](/get-sidequest/docs/guides/sagas/#chat-with-an-agent) whose Saga has no project on this machine | You |
 | `bin/` | `sidequest` and `sidequest-journal` CLIs | Refreshed every launch |
 | `skills/sidequest-supervisor.md` | Supervisor standing instructions | Rewritten every launch |
@@ -72,4 +73,4 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 
 - **Export Settings** (bottom of the Settings sidebar) captures preferences but not quests.
 - Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
-- Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude` and `~/.sidequest/codex-profiles/` like `~/.codex`.
+- Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude`, `~/.sidequest/codex-profiles/` like `~/.codex`, and `~/.sidequest/antigravity-profiles/` likewise: an Antigravity profile keeps its sign-in in a file there, not in the system keychain.

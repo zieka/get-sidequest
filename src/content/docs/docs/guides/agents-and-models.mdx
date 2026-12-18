@@ -1,6 +1,6 @@
 ---
 title: Agents and Models
-description: Run quests on Claude Code, Antigravity CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude Code or Codex accounts with profiles.
+description: Run quests on Claude Code, Antigravity CLI, Codex CLI, Copilot CLI, OpenCode or a plain shell; choose models and effort; let the smart router decide; keep several Claude Code, Codex or Antigravity CLI accounts with profiles.
 ---
 
 import Mermaid from '../../../../components/Mermaid.astro';
@@ -37,10 +37,10 @@ Pick **Shell** as the agent to get a plain terminal: your login shell in the pro
 
 Several features read Claude Code's transcripts or rely on its hooks, so they apply to Claude Code quests only:
 
-- The **smart router** ([profiles](#account-profiles) work for Codex too)
+- The **smart router** ([profiles](#account-profiles) work for Codex and Antigravity CLI too)
 - **Auto Mode**, **Bypass Permissions in Home** and **Chrome Browser Tools** settings
-- **Needs attention** status and notifications on this machine (via the Claude Code Stop hook; [remote quests](/get-sidequest/docs/advanced/remote-machines/#local-only-features) read it from the screen instead), and flags for [stalled quests](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards)
-- The **context gauge** on quest cards, and the [usage limit](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) read from running quests
+- **Needs attention** status and notifications on this machine (via the Claude Code Stop hook; [remote quests](/get-sidequest/docs/advanced/remote-machines/#local-only-features) read it from the screen instead), and flags for [stalled or signed-out quests](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards)
+- The **context gauge** on quest cards, and the [usage limit](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) read from its quests
 - [Continuing after a usage limit](#continuing-after-a-usage-limit)
 - **Automatic journals**, **Skip Auto-Journal** and **Handoff Quest**, and the "quest context" block injected at session start (other agents get the same context as plain prompt text, plus a hint about the `sidequest-journal` command; after a [leading slash command](#slash-commands-in-the-prompt) it follows the command, and Codex and OpenCode get none)
 - **Token statistics** in Live Stats and the deprecated Usage Dashboard, and **token budgets**
@@ -131,23 +131,27 @@ Turn routing off with **Settings > Routing > Enable smart routing**. Quests then
 
 ## Account profiles
 
-A **profile** is a separate sign-in for Claude Code or Codex, so you can run some quests on a work account and others on a personal one. Each profile has its own directory holding its credentials and conversation history (and, for Claude Code, its settings):
+A **profile** is a separate sign-in for Claude Code, Codex or Antigravity CLI, so you can run some quests on a work account and others on a personal one. Each profile has its own directory holding its credentials and conversation history (and, for Claude Code, its settings):
 
 | Agent | Directory | Passed as | Shared with your main setup |
 |-------|-----------|-----------|-----------------------------|
 | Claude Code | `~/.sidequest/profiles/<name>/` | `CLAUDE_CONFIG_DIR` | Skills, plugins, commands, agents and `CLAUDE.md`, symlinked from `~/.claude` |
 | Codex | `~/.sidequest/codex-profiles/<name>/` | `CODEX_HOME` | Nothing |
+| Antigravity CLI | `~/.sidequest/antigravity-profiles/<name>/` | `--gemini_dir`, with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true` so the sign-in is kept in that directory rather than the system keychain | Nothing |
 
 ### Adding a profile
 
 1. Open **Settings > Agent > Agent Profiles**
-2. Pick the agent (**Claude Code** or **Codex CLI**), type a name in **Profile name** and click **Add profile**
-3. A **Log in** dialog opens with an embedded terminal running `claude auth login` or `codex login` for that directory. Follow the sign-in instructions there and click **Done**
+2. Pick the agent (**Claude Code**, **Codex CLI** or **Antigravity CLI**), type a name in **Profile name** and click **Add profile**
+3. A **Log in** dialog opens with an embedded terminal running `claude auth login`, `codex login` or `agy login` for that directory. Follow the sign-in instructions there and click **Done**
 
 Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests using it fall back to the default account.
 
+To rename a profile, hover or focus its name and click the pencil; **Enter** saves, **Escape** cancels. Only the name changes: the directory keeps its first name, so the sign-in, conversations and the quests and projects using the profile are untouched.
+
 ### Using profiles
 
-- **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Default account** (your ambient `~/.claude` or `~/.codex`) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
-- **Per project**: Project Settings > **Default account profile** picks a profile of either agent. New quests use it when they run that profile's agent.
+- **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Default account** (your ambient `~/.claude` or `~/.codex`, or `agy`'s own sign-in) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
+- **Per project**: Project Settings > **Default account profile** picks a profile of any of the three agents. New quests use it when they run that profile's agent.
+- When a Claude Code quest on this machine is signed out, Sidequest opens the **Log in** dialog for its account, the default included. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
 - The terminal header shows the profile name while a quest runs on one, and the deprecated Usage Dashboard includes every Claude Code profile's transcripts.
