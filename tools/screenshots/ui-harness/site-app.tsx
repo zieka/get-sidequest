@@ -226,11 +226,19 @@ const shim = installSiteShim(
       ].map((quest) => ({
         ...quest,
         window_tokens: 1_000_000,
-        account_dir: null,
         reported_at_ms: now,
-        limits: [{ window: 'five_hour', used_percent: 78, resets_at_ms: now + 52 * 60_000 }],
       }))
     },
+    get_claude_account_limits: () => {
+      const now = Date.now()
+      return [{
+        email: null,
+        account_dirs: [],
+        reported_at_ms: now,
+        limits: [{ window: 'five_hour', used_percent: 78, resets_at_ms: now + 52 * 60_000 }],
+      }]
+    },
+    get_antigravity_account_limits: [],
     get_agent_limits: () => {
       const now = Date.now()
       return [{

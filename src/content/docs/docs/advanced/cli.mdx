@@ -60,7 +60,7 @@ Creates a quest in the **backlog** unless `--active` is given. It takes every op
 | `--base-branch`, `--plan` | `changes` only |
 | `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `antigravity-cli`, `opencode` or `shell`. Default: the default agent setting |
 | `--model`, `--effort` | Overrides, as in the dialog |
-| `--account` | `claude-code` or `codex-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent |
+| `--account` | `claude-code`, `codex-cli` or `antigravity-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent |
 | `--run-on REMOTE` | A remote's id or name, or `local`. Default: the project's, else the workspace's, else this machine |
 | `--token-budget N` | Stop the session at the first turn end past N tokens (`claude-code` Worktree and Review quests) |
 | `--supervisor` / `--no-supervisor` | Hand it to a supervisor, or skip the project's default one. The output says when the default was used |
@@ -268,11 +268,12 @@ sidequest remote forget-machine QUEST [--force]
 
 ```
 sidequest account list
-sidequest account add NAME [--agent claude-code|codex-cli]
+sidequest account add NAME [--agent claude-code|codex-cli|antigravity-cli]
 sidequest account login | status | delete ACCOUNT
+sidequest account rename ACCOUNT NAME
 ```
 
-`add` makes a Claude Code profile unless `--agent codex-cli` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code, as whom) and records it. `delete` removes the profile's directory, credentials and conversations; its quests and projects fall back to the default account.
+`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `delete` removes the profile's directory, credentials and conversations; its quests and projects fall back to the default account.
 
 ### Usage, routing rules and the Stop hook
 
