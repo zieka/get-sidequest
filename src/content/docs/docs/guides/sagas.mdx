@@ -34,7 +34,7 @@ Each Saga is a card showing:
 - its cover, name and version: **Draft** (never published), **v1.2.0**, or **v1.2.0, edited** when the draft has unpublished changes;
 - its description, or its steps in run order (steps that run in parallel share a stage, as in "Plan → Frontend, Backend");
 - the projects it works in -- click one to show only that project's Sagas;
-- how it starts (hover a schedule for the next run). **Not starting** means its trigger is failing;
+- how it starts (hover a schedule for the next run). **Not starting** means its trigger is failing, **Off after failed runs** that it [turned itself off](#after-repeated-failures);
 - its last run (**Never run**, **Running for…**, **Succeeded…**, **Failed…**, **Canceled…**, or **N runs in flight**);
 - an on/off switch, for a published Saga that starts on a schedule or an event;
 - **Run** (the play button) and **More**, with **Choose cover art**, [export](#export-and-import) and **Delete**.
@@ -52,7 +52,7 @@ Deleting a Saga removes its versions and run history. Quests its runs started st
 - **Add step** (top left of the canvas) adds any step, or a supervisor.
 - Hover a card to see its actions and a **+** on each exit; **+** adds the next step, already wired. Drag from an exit to another card to wire it by hand.
 - Each card edits its everyday settings in place. Its actions include **Duplicate step** and **Advanced settings**, which opens the rest in the side panel.
-- With no step selected, the side panel shows **Saga settings**: **Description**, [**Quest group**](#quest-groups), **Outputs**, **Projects** and **Supervisors** (which supervisor fills each supervisor card on this machine -- not part of the Saga itself) and **Versions**. Each project or supervisor the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
+- With no step selected, the side panel shows **Saga settings**: **Description**, [**Quest group**](#quest-groups), **Outputs**, **Projects**, **Supervisors** and **Account profiles** (which supervisor or [profile](#account-profiles) fills each slot on this machine -- not part of the Saga itself) and **Versions**. Each project, supervisor or profile the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
 - The header shows **No issues** or **N issues** (click one to select its step), then **Runs**, **Export JSON**, **Publish** and **Run**. A Saga with errors can't be run or published.
 - A [chat](#chat-with-an-agent) under the graph changes the Saga as you ask.
 
@@ -103,7 +103,7 @@ A step that fails with something wired to its **error** exit sends the run down 
 
 ### Quest steps
 
-The quest's prompt is the step's prompt; its title is the step's name unless **Quest title** is set. Advanced settings also hold **Quest group** (see [Quest groups](#quest-groups)), **Supervisor**, **Effort**, **Token budget**, and for Worktree steps **Base branch** and **Start in plan mode**.
+The quest's prompt is the step's prompt; its title is the step's name unless **Quest title** is set. Advanced settings also hold **Quest group** (see [Quest groups](#quest-groups)), **Supervisor**, **Account profile** (see [Account profiles](#account-profiles)), **Effort**, **Token budget**, and for Worktree steps **Base branch** and **Start in plan mode**.
 
 **Done when** decides when the step finishes:
 
@@ -128,6 +128,12 @@ A step's quest can join a [Quest Log group](/get-sidequest/docs/guides/quest-typ
 - A name that renders empty leaves the quest ungrouped; the step still runs.
 
 Sidequest versions before 0.91 reject a Saga that sets either field.
+
+#### Account profiles
+
+**Account profile** in a step's Advanced settings picks the [account](/get-sidequest/docs/guides/agents-and-models/#account-profiles) its quest runs on. It shows once the step's agent has a profile. **Default profile** uses the project's default, else the agent's.
+
+The pick stays on this machine: an exported Saga carries an empty slot, which runs on the default. Changing the step's agent clears it. Sidequest versions before 0.94 reject a Saga with a profile slot.
 
 ### Inputs, outputs and references
 
@@ -166,6 +172,13 @@ Pick **Starts** on the Start card:
 **Run** starts any Saga by hand, whatever its Start says.
 
 A schedule or event starts runs only once the Saga is [published](#versions), and always runs the newest published version: editing the draft, its Start included, changes nothing until you publish. Select the Start step to see what is in effect -- **Run v1.0.0 on its schedule** (or **for each pull request**, **for each review request**, **for each mention** or **for each issue**) with a switch, the next run, the last start, and **Passed over…** when one was skipped. The card in the list has the same switch. Turning it back on starts from then: anything that came due or opened while it was off is passed over.
+
+### After repeated failures
+
+When three runs in a row from its schedule or event fail, a trigger turns itself off, so a broken Saga stops spending agent time. The card reads **Off after failed runs**; hover it, or select the Start step, for the last run's error.
+
+- A successful run starts the count over. Canceled runs, runs a Guard stopped, and runs started by hand or by another Saga don't count.
+- Fix the Saga, then turn the switch back on. Publishing alone leaves it off.
 
 ### Schedules
 
@@ -234,7 +247,7 @@ The run panel shows the run's status, what started it (its schedule, a pull requ
 
 ### Resuming a run
 
-**Resume** (in the run panel, or the icon on the run's row under **Runs**) opens a failed or canceled run again where it stopped. It runs the version, projects and supervisors the run started with, not the draft.
+**Resume** (in the run panel, or the icon on the run's row under **Runs**) opens a failed or canceled run again where it stopped. It runs the version, projects, supervisors and account profiles the run started with, not the draft.
 
 - Finished steps keep their results, and later steps read them.
 - The step that failed runs again, and so does each step the run canceled or never reached. A failure an **error** exit handled stays: its route was taken.
@@ -268,7 +281,7 @@ sidequest saga create 'Bug triage' --project api        # the starter graph, its
 sidequest saga show 'Bug triage'                        # slots, steps and problems
 sidequest saga show 'Bug triage' --definition > d.json  # the draft as JSON
 sidequest saga edit 'Bug triage' --file d.json          # replace the draft; --file - reads stdin
-sidequest saga bind 'Bug triage' project web            # fill or re-point a slot; --clear empties it
+sidequest saga bind 'Bug triage' project web            # fill or re-point a project, supervisor or profile slot; --clear empties it
 sidequest saga publish 'Bug triage'                     # the next version; --bump minor or major
 sidequest saga delete 'Bug triage'
 ```
@@ -278,7 +291,7 @@ sidequest saga delete 'Bug triage'
 Run one:
 
 ```bash
-sidequest saga list                                # each Saga and what starts it
+sidequest saga list                                # each Saga, what starts it, and whether that is off
 sidequest saga run 'Code review' --input '{"pullRequest": 12}'
 sidequest saga status 3f2a9c1e                     # a run, its steps and their quests
 sidequest saga cancel 3f2a9c1e

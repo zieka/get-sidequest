@@ -16,6 +16,7 @@ import { ThemeEffects } from '../../src/components/ThemeEffects'
 import { TooltipProvider } from '../../src/components/ui/tooltip'
 import { appStore } from '../../src/lib/store'
 import {
+  AGENT_PROFILES,
   ANALYSES,
   CHANGED_FILES,
   DIFF_STATS,
@@ -76,7 +77,7 @@ const shim = installSiteShim(
     quests: QUESTS,
     supervisors: SUPERVISORS,
     quest_issues: QUEST_ISSUES,
-    agent_profiles: [],
+    agent_profiles: AGENT_PROFILES,
     recurring_quests: [],
     project_intel_catalog: [],
   },
@@ -229,14 +230,18 @@ const shim = installSiteShim(
         reported_at_ms: now,
       }))
     },
+    list_agent_profiles: AGENT_PROFILES,
     get_claude_account_limits: () => {
       const now = Date.now()
-      return [{
-        email: null,
-        account_dirs: [],
+      return AGENT_PROFILES.map((profile, i) => ({
+        email: profile.account_email,
+        account_dirs: [profile.config_dir],
         reported_at_ms: now,
-        limits: [{ window: 'five_hour', used_percent: 78, resets_at_ms: now + 52 * 60_000 }],
-      }]
+        limits: [
+          { window: 'seven_day', used_percent: [78, 24][i], resets_at_ms: now + [2.5, 5.2][i] * 86_400_000 },
+          { window: 'five_hour', used_percent: [41, 12][i], resets_at_ms: now + 112 * 60_000 },
+        ],
+      }))
     },
     get_antigravity_account_limits: [],
     get_agent_limits: () => {
@@ -244,7 +249,7 @@ const shim = installSiteShim(
       return [{
         agent_id: 'codex-cli',
         reported_at_ms: now,
-        limits: [{ window: 'five_hour', used_percent: 36, resets_at_ms: now + 112 * 60_000 }],
+        limits: [{ window: 'seven_day', used_percent: 36, resets_at_ms: now + 3.4 * 86_400_000 }],
       }]
     },
     list_sagas: SAGAS,

@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.93**.
+This documentation describes Sidequest **0.94**.
 
 ## Quick Links
 
@@ -22,6 +22,19 @@ This documentation describes Sidequest **0.93**.
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.94:
+
+- **Usage chips moved and changed.** They sit at the right of the bottom bar, one per profile, each with its name over two bars: usage left, and days until the limit resets.
+- **Favorites replace stars** in the sidebar. A thin border around the project's tile marks one, and `is:favorite` finds them. The **Filter projects** menu now holds one choice at a time.
+- **CI and review marks on pull-request badges**: checks passing, failing or running, and approved or changes requested. An issue that another open issue blocks shows **Blocked**.
+- **Hand a whole quest group to a supervisor**: right-click its header for **Add All to Supervisor** or **Add Unassigned to Supervisor**.
+- **Duplicate a supervisor** from its rules, or with `sidequest supervisor create <name> --from <supervisor>`.
+- **Sagas turn a failing trigger off** after three failed runs in a row, and say why.
+- **Account profile per Saga step.**
+- **New Claude Code and Codex profiles start with your main account's settings**, minus its sign-in.
+- **Keep Screen On** and **Background Compaction** settings.
+- **`sidequest quest create --group`** puts a new quest in a Quest Log group.
 
 New in 0.93:
 

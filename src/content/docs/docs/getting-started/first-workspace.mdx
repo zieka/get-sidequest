@@ -41,11 +41,11 @@ The project appears under its workspace using the directory name as its display 
 ## Sidebar Structure
 
 ```
-Workspaces                      <-- filter menu: active quests, starred, recent, needs attention
+Workspaces                      <-- filter menu: all, active quests, favorites, recent, needs attention
   Search projects               <-- type to filter, Enter selects the top hit
   Home                          <-- built-in home-directory project
   Acme                      2   <-- workspace, project count
-    [AG]• api-gateway ★     5   <-- project: tile, star, active-quest count
+    [AG]• api-gateway       5   <-- project: tile, active-quest count
           main                  <-- current branch
     [WD]• web-dashboard     2
           main
@@ -64,21 +64,21 @@ Workspaces                      <-- filter menu: active quests, starred, recent,
 ### Finding projects quickly
 
 - **Search projects** -- type to filter across all workspaces. Enter selects the top match; Esc clears. See [Search syntax](#search-syntax).
-- **Star** a project from its right-click menu. Starred projects show an amber star.
-- The **Filter projects** menu in the sidebar header has **With active quests**, **Starred**, **Recent (24 hours)** and **Needs attention**. Check any combination; the button is highlighted while a filter is on.
+- **Add to Favorites** in a project's right-click menu marks it with a thin border around its tile.
+- The **Filter projects** menu in the sidebar header shows **All projects**, or only those **With active quests**, **Favorites**, **Recent (24 hours)** or **Needs attention**. Pick one at a time; to combine them, use the search. The button is highlighted while a filter is on.
   - **Recent** keeps projects with an active quest or any quest activity inside the window, which you set in [Settings > General > Recent Projects](/get-sidequest/docs/guides/settings/#recent-projects).
   - **Needs attention** keeps projects with an active or backlog quest that needs your attention. The project you are in stays listed after you answer its quest, until you select another.
 
 ### Search syntax
 
-Search matches project and workspace names, ignoring case. Every term must match; wrap a phrase in double quotes. While you type, the search replaces the **Filter projects** menu's filters; clear it to bring them back.
+Search matches project and workspace names, ignoring case. Every term must match; wrap a phrase in double quotes. While you type, the search replaces the **Filter projects** menu's filter; clear it to bring the filter back.
 
 | Search | Shows |
 |--------|-------|
 | `frontend` | Projects with `frontend` anywhere in their name or their workspace's name |
 | `workspace:frontend moderne` | Projects matching `moderne` in the workspace named exactly Frontend |
 | `-workspace:"Frontend Tools" moderne` | Matches for `moderne` outside the Frontend Tools workspace |
-| `is:starred has:active` | Starred projects with active quests |
+| `is:favorite has:active` | Favorite projects with active quests. `is:starred` still works |
 | `has:attention` | Projects with an active or backlog quest that needs attention |
 | `has:runs` | Projects with a quest that is active or has been started, among those still on record |
 | `is:recent` | Projects in the **Recent** window |
@@ -88,7 +88,7 @@ Put `-` before any qualifier to exclude its matches. `recent:` takes whole hours
 
 ### Project menu
 
-Right-click a project for: **Star**/**Unstar**, **Copy Working Directory**, **Open in Editor**, **Open in Finder**, **Open in Terminal**, **Analyze Project**, and for git repos **Open Remote**, **Checkout Branch...**, **Pull...**, **Review Pull Request...**, **Issues...**, **Git Log...**, **Git Status...**, then **Rename...** and **Project Settings...**. Hold **Option** while the menu is open to pick a specific editor or terminal.
+Right-click a project for: **Add to Favorites** / **Remove from Favorites**, **Copy Working Directory**, **Open in Editor**, **Open in Finder**, **Open in Terminal**, **Analyze Project**, and for git repos **Open Remote**, **Checkout Branch...**, **Pull...**, **Review Pull Request...**, **Issues...**, **Git Log...**, **Git Status...**, then **Rename...** and **Project Settings...**. Hold **Option** while the menu is open to pick a specific editor or terminal.
 
 **Remove Project...** lives in the project's hover **…** menu. It asks you to type the project name and warns how many running sessions will be terminated.
 
@@ -114,7 +114,7 @@ Right-click a project and choose **Project Settings...** to set per-project beha
 | Setting | What it does |
 |---------|--------------|
 | **Notification Sound** | Overrides the workspace's or global sound for this project's quests |
-| **Default account profile** | New quests in this project use this [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) when they run its agent (Claude Code, Codex or Antigravity CLI) |
+| **Default account profile** | New quests in this project use this [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) when they run its agent (Claude Code, Codex or Antigravity CLI), instead of that agent's default profile |
 | **Default supervisor** | New quests in this project start with this [supervisor](/get-sidequest/docs/guides/supervisors/) (editable per quest). Changing it never moves existing quests |
 | **Run on** | Where this project's quests run unless a quest picks another: **Use workspace (…)**, **This machine** or a [remote](/get-sidequest/docs/advanced/remote-machines/). Disabled for multi-repo and directory projects, which always run on this machine |
 | **Attach projects to new quests** | Context projects every new quest starts with (editable per quest) |

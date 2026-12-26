@@ -33,7 +33,9 @@ On Linux the value is used as a command name, falling back to gnome-terminal, ko
 
 ### Keep Awake
 
-macOS only. Stops the Mac idling to sleep while a quest's agent works: **Off** (default), **While quests run**, or **While quests run or a phone is paired**. Only quests on this Mac count, not remote quests or supervisors. The display still sleeps, and closing a laptop's lid still sleeps the Mac.
+macOS only. Stops the Mac idling to sleep while a quest's agent works: **Off** (default), **While quests run**, or **While quests run or a phone is paired**. Only quests on this Mac count, not remote quests or supervisors. Closing a laptop's lid still sleeps the Mac.
+
+**Keep Screen On** appears once Keep Awake is on, and is off by default. It also stops the display sleeping while a quest's agent works. A paired phone alone doesn't keep the screen on.
 
 ### Recent Projects
 
@@ -88,6 +90,7 @@ Separate Claude Code, Codex and Antigravity CLI accounts, each with its own dire
 | **Auto Mode** | Enable | Use `--permission-mode auto` (classifier-verified auto-approval). Disable to fall back to `--dangerously-skip-permissions` |
 | **Bypass Permissions in Home** | Disable | Only shown when Auto Mode is on. Launch Home quests with `--dangerously-skip-permissions`, since auto mode escalates constantly outside a repository. Grants unrestricted access to your home directory |
 | **Effort Level** | Extra High | Reasoning effort for new Claude Code sessions: Low, Medium, High, Extra High or Max. Quests and the smart router can override it |
+| **Background Compaction** | Claude default | Build Claude's compaction summaries in the background while it works, so a long chat doesn't stop to wait for one. For Claude Code quests and supervisors, and only with Claude's auto-compact on. Background summaries can use extra usage. **Claude default** leaves the choice to Claude; a value in your own Claude settings files or managed settings wins over **Enable** and **Disable** |
 
 ### Codex CLI
 
