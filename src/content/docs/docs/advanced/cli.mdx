@@ -61,6 +61,7 @@ Creates a quest in the **backlog** unless `--active` is given. It takes every op
 | `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `antigravity-cli`, `opencode` or `shell`. Default: the default agent setting |
 | `--model`, `--effort` | Overrides, as in the dialog |
 | `--account` | `claude-code`, `codex-cli` or `antigravity-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent, else the agent's default (`account default`), else its main account |
+| `--group NAME` | A [Quest Log group](/get-sidequest/docs/guides/quest-types/#quest-groups) of the project, by name in any case; made if missing. With `--per-issue`, every quest joins it. A blank name is an error. No command groups an existing quest |
 | `--run-on REMOTE` | A remote's id or name, or `local`. Default: the project's, else the workspace's, else this machine |
 | `--token-budget N` | Stop the session at the first turn end past N tokens (`claude-code` Worktree and Review quests) |
 | `--supervisor` / `--no-supervisor` | Hand it to a supervisor, or skip the project's default one. The output says when the default was used |
@@ -151,7 +152,7 @@ Files are copied into `~/.sidequest/attachments`, so the original can move. An a
 
 ```
 sidequest supervisor list | show S
-sidequest supervisor create NAME [settings]
+sidequest supervisor create NAME [--from S] [settings]
 sidequest supervisor update S [--name NAME] [settings]
 sidequest supervisor start | stop | nudge S
 sidequest supervisor delete S [--force]
@@ -160,9 +161,9 @@ sidequest supervisor status | read [-n LINES] | send S ...
 
 | Setting | Notes |
 |---------|-------|
-| `--agent` | `claude-code`, `codex-cli`, `copilot-cli` or `opencode`. Changing it without `--model` resets the model to auto |
+| `--agent` | `claude-code`, `codex-cli`, `copilot-cli` or `opencode`. Changing it resets the model to auto and the account to the new agent's default profile, unless you pass `--model` or `--account` |
 | `--model` | `auto` uses the agent's default |
-| `--account ACCOUNT` / `--no-account` | A `claude-code` or `codex-cli` profile matching `--agent`, or the agent's main account. A new supervisor, or one given a new `--agent` without `--account`, takes the agent's default profile |
+| `--account ACCOUNT` / `--no-account` | Run its session on a `claude-code` or `codex-cli` [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) matching its agent, or on the main account. A new supervisor starts on its agent's default profile |
 | `--auto-answer on\|off` | Answer its active quests' prompts and menus |
 | `--auto-start on\|off` | Start whenever work is waiting (needs the window up and visible) |
 | `--pull-backlog on\|off`, `--ceiling N` / `--no-ceiling` | Start queued backlog quests, up to N (1--10) active at once, or with no limit |
@@ -170,7 +171,7 @@ sidequest supervisor status | read [-n LINES] | send S ...
 | `--extended-prompt on\|off`, `--extended-prompt-text TEXT` | Instructions added to its own. `--extended-prompt-file` reads a file or stdin |
 | `--reports-to S` / `--no-reports-to` | The supervisor that watches this one |
 
-A supervisor is created stopped. A running one reads its agent, model, account, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. A Claude Code supervisor moved to another account starts a new conversation. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
+A supervisor is created stopped. `--from` copies another's settings, prompts and reports-to, not its quests; other flags override the copy. A running one reads its agent, model, account, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. A Claude Code supervisor moved to another account starts a new conversation. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
 ### Sagas
 
@@ -191,9 +192,9 @@ sidequest saga trigger SAGA [--enabled on|off]
 sidequest saga report [--run RUN --step STEP] (--result JSON | --result-file FILE | --failed REASON)
 ```
 
-Build a Saga here or in the window. `create` opens it on the same starter as **Start with a blank Saga** (a manual Start, one Quest step and an End) with one project slot, `project`, which `--project` fills. `show` lists its slots, steps and problems; `--definition` prints the draft as JSON. `edit` replaces the whole draft from a file (`-` reads stdin): start from `show --definition`, keep its `id`, and see `format` for each step kind's settings and ports. The draft is saved even with errors, and an open editor shows it at once; `edit` then exits `1`, listing each error with its step or edge. Warnings alone exit `0`, and a file that isn't a Saga definition saves nothing. `bind` fills a slot with a project (id, path or name) or a supervisor (id or name), whichever the slot holds. `publish` makes the next version (1.0.0 first; `--bump` defaults to `patch`) and refuses while the draft has errors or nothing changed. `delete` removes the Saga with its versions and run history.
+Build a Saga here or in the window. `create` opens it on the same starter as **Start with a blank Saga** (a manual Start, one Quest step and an End) with one project slot, `project`, which `--project` fills. `show` lists its slots, steps and problems; `--definition` prints the draft as JSON. `edit` replaces the whole draft from a file (`-` reads stdin): start from `show --definition`, keep its `id`, and see `format` for each step kind's settings and ports. The draft is saved even with errors, and an open editor shows it at once; `edit` then exits `1`, listing each error with its step or edge. Warnings alone exit `0`, and a file that isn't a Saga definition saves nothing. `bind` fills a slot with a project (id, path or name), a supervisor or an account profile (id or name), whichever the slot holds. `publish` makes the next version (1.0.0 first; `--bump` defaults to `patch`) and refuses while the draft has errors or nothing changed. `delete` removes the Saga with its versions and run history.
 
-`run` starts the latest published version and answers at once with the run's id; the input is checked against the Saga's inputs first. `status` shows each step, its quest and the result. `cancel` leaves the run's quests as they are. `resume` continues a failed or canceled run from the step that stopped it; finished steps keep their results (see [Resuming a run](/get-sidequest/docs/guides/sagas/#resuming-a-run)). `trigger` shows what starts a Saga unattended (a schedule, or a GitHub event: an opened pull request or issue, a review request or a mention); `--enabled off` stops it, and `on` starts it again from now, passing over what came due while it was off.
+`run` starts the latest published version and answers at once with the run's id; the input is checked against the Saga's inputs first. `status` shows each step, its quest and the result. `cancel` leaves the run's quests as they are. `resume` continues a failed or canceled run from the step that stopped it; finished steps keep their results (see [Resuming a run](/get-sidequest/docs/guides/sagas/#resuming-a-run)). `trigger` shows what starts a Saga unattended (a schedule, or a GitHub event: an opened pull request or issue, a review request or a mention); `--enabled off` stops it, and `on` starts it again from now, passing over what came due while it was off. After three failed runs in a row it [turns itself off](/get-sidequest/docs/guides/sagas/#after-repeated-failures): `list` says `off after failed runs`, and `trigger` says why.
 
 `report` is for the agent of a quest that is a Saga step: its prompt ends with the exact command. A result that doesn't match the step's schema exits `1` with each violation, and the step keeps waiting for a corrected report.
 

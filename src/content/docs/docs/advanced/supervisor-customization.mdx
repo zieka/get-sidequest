@@ -20,8 +20,10 @@ SIDEQUEST_SUPERVISOR_ID=<supervisor-id> claude [--chrome] [--model <model>] \
 
 - `SIDEQUEST_SUPERVISOR_ID` tells the `sidequest` CLI which supervisor is calling, so it can keep the session to its own group.
 - `--resume <supervisor-id>` continues the supervisor's own conversation. On the first run there is none, so the command falls through to `--session-id <supervisor-id>`, which creates it. The prompt is sent either way, so edited rules reach a resumed session.
+- On an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles), the command also sets `CLAUDE_CONFIG_DIR` (`CODEX_HOME` for Codex) to the profile's directory. Conversations live there, so a supervisor moved to another account starts a new one.
 - `--model` is the supervisor's **Model** rule; **Auto** omits the flag.
 - `--chrome` is added when Chrome Browser Tools is enabled in Settings.
+- `--settings` is added when [Background Compaction](/get-sidequest/docs/guides/settings/#claude-code) is set to Enable or Disable and your own Claude settings files don't set it.
 - Permissions are always bypassed: nobody is there to approve a supervisor's tool calls.
 
 The binary is the path set for that agent in Settings, or else the one on your login shell's `PATH`; if neither exists, **Start** refuses with an error.

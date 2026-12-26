@@ -131,13 +131,15 @@ Turn routing off with **Settings > Routing > Enable smart routing**. Quests then
 
 ## Account profiles
 
-A **profile** is a separate sign-in for Claude Code, Codex or Antigravity CLI, so you can run some quests on a work account and others on a personal one. Each profile has its own directory holding its credentials and conversation history (and, for Claude Code, its settings):
+A **profile** is a separate sign-in for Claude Code, Codex or Antigravity CLI, so you can run some quests on a work account and others on a personal one. Each profile has its own directory holding its credentials, conversation history and settings:
 
-| Agent | Directory | Passed as | Shared with your main setup |
+| Agent | Directory | Passed as | Taken from your main setup |
 |-------|-----------|-----------|-----------------------------|
-| Claude Code | `~/.sidequest/profiles/<name>/` | `CLAUDE_CONFIG_DIR` | Skills, plugins, commands, agents and `CLAUDE.md`, symlinked from `~/.claude` |
-| Codex | `~/.sidequest/codex-profiles/<name>/` | `CODEX_HOME` | Nothing |
+| Claude Code | `~/.sidequest/profiles/<name>/` | `CLAUDE_CONFIG_DIR` | Skills, plugins, commands, agents and `CLAUDE.md`, symlinked from `~/.claude`; `settings.json`, copied once |
+| Codex | `~/.sidequest/codex-profiles/<name>/` | `CODEX_HOME` | `config.toml`, copied once |
 | Antigravity CLI | `~/.sidequest/antigravity-profiles/<name>/` | `--gemini_dir`, with `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true` so the sign-in is kept in that directory rather than the system keychain | Nothing |
+
+A copied settings file leaves out whatever would sign the profile in to your main account, such as API keys and forced logins. It is copied when you add the profile, so later changes to either file stay separate. Profiles added before 0.94 keep the settings they have.
 
 ### Adding a profile
 
@@ -155,6 +157,7 @@ To rename a profile, hover or focus its name and click the pencil; **Enter** sav
 - **Per project**: Project Settings > **Default account profile** picks a profile of any of the three agents. New quests use it when they run that profile's agent.
 - **Per agent**: under the profile list, **Default profiles** picks one profile for each agent that has any, or **Main account** for none. New quests and supervisors on that agent start on it unless their project's default runs the same agent. Existing quests and supervisors keep theirs.
 - **Per supervisor**: a Claude Code or Codex supervisor's rules have an **Account profile** select. See [Supervisors](/get-sidequest/docs/guides/supervisors/#rules).
+- **Per Saga step**: **Account profile** in a Quest step's [Advanced settings](/get-sidequest/docs/guides/sagas/#account-profiles).
 - When a Claude Code quest on this machine is signed out, Sidequest opens the **Log in** dialog for its account, the main account included. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
 - The terminal header shows the profile name while a quest runs on one, and the deprecated Usage Dashboard includes every Claude Code profile's transcripts.
 

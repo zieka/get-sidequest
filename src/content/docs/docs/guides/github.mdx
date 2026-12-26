@@ -24,7 +24,7 @@ Right-click a project and choose **Issues...**. The dialog lists up to 500 open 
 - **Open on GitHub** -- open it in your browser.
 - **Start quest** -- immediately creates an active Worktree quest on the current branch, titled after the issue, with a prompt built from the issue body and comments, and linked to the issue. No form; the quest starts right away.
 
-Issues that already have a quest show a **has a quest** badge.
+Issues that already have a quest show a **has a quest** badge. One that another open issue blocks shows **Blocked**; hover it to see which. The Create Quest dialog marks blocked issues too. Both lists need `gh` 2.94 or later for this.
 
 ## Issues in the Create Quest dialog
 
@@ -42,7 +42,13 @@ Zero-width, bidi-control and tag characters can hide instructions in an issue. S
 Quest cards show small GitHub badges, polled every 60 seconds:
 
 - **Issue badge** -- green when open, purple when closed. The tooltip lists each linked issue.
+- **Blocked badge** -- a red mark when an open linked issue is blocked by another open issue. The tooltip names the first blocker; click it to open the blocked issue.
 - **Pull-request badge** -- the newest PR for the quest's branch: green open, grey draft, purple merged, red closed, and a grey archive icon once the PR is archived (a merged one stays purple). A PR merged while the quest is still active turns amber and the card's status reads **Ready to close**.
+
+An open PR's badge also carries up to two marks, spelled out in its tooltip:
+
+- **Checks** on its latest commit: a green check when they pass, a red cross when one fails, a dashed circle while they run.
+- **Review**: a green person when approved, a red one when changes were requested. GitHub reports this only when the base branch requires reviews.
 
 Click a badge to open the issue or PR. **Option-click** the PR badge of a Worktree quest to pick a different PR to track (search by title, number, author or branch); **Follow the quest's branch** returns to the automatic lookup. Review quests always track the PR they were created for.
 

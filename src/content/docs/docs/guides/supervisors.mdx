@@ -37,6 +37,7 @@ Any of these hands a quest to a supervisor:
 - **Drag** a quest card from Unassigned (or from another sheet) onto a sheet. Where you drop it in **Up next** sets its position in the queue; an amber line shows exactly where it will land.
 - **Drag a project header** from Unassigned onto a sheet to hand over every open quest in that project at once. Quests created later are not assigned automatically unless the project has a default supervisor.
 - Right-click a quest card in the quest log and pick a supervisor under **Add to Supervisor**. The menu is disabled until a supervisor exists.
+- Right-click a [quest group](/get-sidequest/docs/guides/quest-types/#quest-groups)'s header and pick a supervisor under **Add All to Supervisor**, or **Add Unassigned to Supervisor** to skip quests that already have one.
 - Pick a **Supervisor** in the Create Quest or Edit Quest dialog.
 - Set a **Default supervisor** in [Project Settings](/get-sidequest/docs/getting-started/first-workspace/#project-settings). New quests in that project -- from the dialog, the CLI and agent-created quests -- start with it; you can still change it per quest. Changing the default never moves existing quests.
 - Wire a Saga's Quest step to a supervisor card (see [Sagas and supervisors](#sagas-and-supervisors)).
@@ -91,21 +92,26 @@ Click the gear on a sheet to open its rules. The grid fades out and that supervi
 | **Reports to** | None | Another supervisor that watches this one's session (editable while running) |
 | **Agent** | Claude Code | Claude Code, Codex CLI, Copilot CLI or OpenCode. Changing it resets **Model** to Auto and **Account profile** to the new agent's default |
 | **Model** | Auto (agent default) | A model from the chosen agent's list, a recently used one, or any model id. Takes effect on the next start |
-| **Account profile** | The agent's [default profile](/get-sidequest/docs/guides/agents-and-models/#using-profiles), else Main account | Shown for Claude Code and Codex once that agent has a [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles). Takes effect on the next start |
+| **Account profile** | The agent's [default profile](/get-sidequest/docs/guides/agents-and-models/#using-profiles), else Main account | The account its own session runs on; its quests keep theirs. Shown for Claude Code and Codex once that agent has a [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles). Takes effect on the next start |
 | **Auto-answer active quests** | On | Answer prompts in supervised quests |
 | **Auto-start when work is waiting** | Off | Start this supervisor by itself whenever it has work (editable while running) |
 | **Pull backlog to active** | On | Promote queued quests as slots free up, up to the **ceiling** (1--10, default 3). Tick **no limit** to drop the ceiling |
 | **Close completed quests** | Off | Complete quests that meet the criteria you describe in the text box |
 | **Extended prompt** | Off | Extra instructions appended to the supervisor's prompt |
+| **Duplicate** | | At the bottom of the editor. See [Duplicating a supervisor](#duplicating-a-supervisor) |
 | **Delete supervisor** | | At the bottom of the editor. The confirmation lists what still uses it: projects that default to it (the default is cleared), open quests (unassigned; queued ones stop being pulled), supervisors reporting to it (they become top-level) and Sagas (quests wired to it run unsupervised) |
 
 See [Supervisor Customization](/get-sidequest/docs/advanced/supervisor-customization/) for how the prompt is assembled, what each agent supports, and examples of close criteria and extended prompts.
 
 You can also manage supervisors from a terminal with `sidequest supervisor`; see the [CLI reference](/get-sidequest/docs/advanced/cli/).
 
+### Duplicating a supervisor
+
+**Duplicate** makes a new, stopped supervisor with the same rules, prompts, appearance and **Reports to**, and opens its rules with the name ready to type over. It works while the original runs. The copy starts with no quests, and isn't any project's default, in any Saga or anyone's parent; it has its own conversation and notes. From a terminal, use `sidequest supervisor create <name> --from <supervisor>`.
+
 ## Starting and stopping
 
-Click **Start** on a sheet to launch the supervisor; **Stop** ends its session. Start fails with a message if the supervisor's agent isn't installed or isn't at the path set in Settings.
+Click **Start** on a sheet to launch the supervisor; **Stop** ends its session. Start fails with a message if the supervisor's agent isn't installed or isn't at the path set in Settings, or if its account profile was never signed in.
 
 Each supervisor owns one session. A Claude Code supervisor resumes that conversation on **Start**, so a restarted supervisor still knows what it did, unless its account profile changed; other agents start a new conversation each time. Either way the brief is sent again, so rule changes made while it was stopped take effect, and its notes file carries over (see [Supervisor Customization](/get-sidequest/docs/advanced/supervisor-customization/#the-notes-file)).
 
