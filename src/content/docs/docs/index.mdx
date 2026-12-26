@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.92**.
+This documentation describes Sidequest **0.93**.
 
 ## Quick Links
 
@@ -22,6 +22,13 @@ This documentation describes Sidequest **0.92**.
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.93:
+
+- **A default profile per agent.** **Settings > Agent > Agent Profiles > Default profiles**, or `sidequest account default`, picks the profile new quests and supervisors on each agent start on, unless their project picks another. The account without a profile is now called the **main account**.
+- **Supervisors run on an account profile**, picked in their rules or with `sidequest supervisor update --account`. A profile a running supervisor uses can't be deleted.
+- **Usage chips stay after a limit resets**, showing it full, while the account is still signed in.
+- **Archived pull requests** get a grey archive badge on quest cards.
 
 New in 0.92:
 

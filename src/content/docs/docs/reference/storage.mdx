@@ -25,7 +25,7 @@ Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced
 | `attachments/<quest-id>/` | Files attached to a quest's prompt | Deleted with the quest |
 | `quest-context/<quest-id>.json` | The context block injected at session start | Deleted with the quest |
 | `quest-prompt/<quest-id>.md` | The prompt handed to an agent started through a Launch Template | Deleted with the quest |
-| `quest-status/` | What a Claude Code quest's statusline last reported (`<quest-id>.json`), and your own statusline command it chains to (`<quest-id>.statusline`); `account-limits.json` keeps each Claude account's [usage limits](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) after its quests end | A quest's files are deleted with the quest; a kept reading once its limit resets |
+| `quest-status/` | What a Claude Code quest's statusline last reported (`<quest-id>.json`), and your own statusline command it chains to (`<quest-id>.statusline`); `account-limits.json` keeps each Claude account's [usage limits](/get-sidequest/docs/guides/usage-dashboard/#usage-limits-in-the-bottom-bar) after its quests end | A quest's files are deleted with the quest; a kept reading once its limits have reset and its directory is no longer signed in to that account |
 | `remote/<quest-id>/` | Control socket and mirrored transcripts of a quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/) | Deleted with the quest |
 | `journal/<project>/` | Journal entries (`archive/` holds retired ones) | Journal Retention |
 | `journal-index.db` | Full-text search index over journals (disposable) | `sidequest-journal reindex` rebuilds it |

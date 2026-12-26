@@ -89,8 +89,9 @@ Click the gear on a sheet to open its rules. The grid fades out and that supervi
 | **Appearance** | Classic | At the top, beside its portrait: **Classic** (the robot) or one of ten characters -- Questkeeper, Astral Owl, Moss Golem, Neon Navigator, Clockwork Curator, Lantern Wisp, Coral Diver, Frost Fox, Ember Smith, Mushroom Scout. A character's icon replaces the robot on the sheet's header and its quests' cards, faded while the supervisor is stopped |
 | **Name** | "New supervisor" | Click the name on the sheet or in the editor to edit it inline |
 | **Reports to** | None | Another supervisor that watches this one's session (editable while running) |
-| **Agent** | Claude Code | Claude Code, Codex CLI, Copilot CLI or OpenCode. Changing it resets **Model** to Auto |
+| **Agent** | Claude Code | Claude Code, Codex CLI, Copilot CLI or OpenCode. Changing it resets **Model** to Auto and **Account profile** to the new agent's default |
 | **Model** | Auto (agent default) | A model from the chosen agent's list, a recently used one, or any model id. Takes effect on the next start |
+| **Account profile** | The agent's [default profile](/get-sidequest/docs/guides/agents-and-models/#using-profiles), else Main account | Shown for Claude Code and Codex once that agent has a [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles). Takes effect on the next start |
 | **Auto-answer active quests** | On | Answer prompts in supervised quests |
 | **Auto-start when work is waiting** | Off | Start this supervisor by itself whenever it has work (editable while running) |
 | **Pull backlog to active** | On | Promote queued quests as slots free up, up to the **ceiling** (1--10, default 3). Tick **no limit** to drop the ceiling |
@@ -106,7 +107,7 @@ You can also manage supervisors from a terminal with `sidequest supervisor`; see
 
 Click **Start** on a sheet to launch the supervisor; **Stop** ends its session. Start fails with a message if the supervisor's agent isn't installed or isn't at the path set in Settings.
 
-Each supervisor owns one session. A Claude Code supervisor resumes that conversation on **Start**, so a restarted supervisor still knows what it did; other agents start a new conversation each time. Either way the brief is sent again, so rule changes made while it was stopped take effect, and its notes file carries over (see [Supervisor Customization](/get-sidequest/docs/advanced/supervisor-customization/#the-notes-file)).
+Each supervisor owns one session. A Claude Code supervisor resumes that conversation on **Start**, so a restarted supervisor still knows what it did, unless its account profile changed; other agents start a new conversation each time. Either way the brief is sent again, so rule changes made while it was stopped take effect, and its notes file carries over (see [Supervisor Customization](/get-sidequest/docs/advanced/supervisor-customization/#the-notes-file)).
 
 With **Auto-start when work is waiting** on, Sidequest starts the supervisor by itself as soon as it has something to do: an active quest, a queued quest (if pulling is enabled) or a running child supervisor. A manual **Stop** suppresses auto-start until the supervisor's work count drops to zero or Sidequest restarts, so a stopped supervisor stays stopped. If five automatic starts in a row fail, Sidequest gives up and asks you to start it by hand to see the error.
 
