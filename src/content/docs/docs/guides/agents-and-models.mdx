@@ -145,13 +145,17 @@ A **profile** is a separate sign-in for Claude Code, Codex or Antigravity CLI, s
 2. Pick the agent (**Claude Code**, **Codex CLI** or **Antigravity CLI**), type a name in **Profile name** and click **Add profile**
 3. A **Log in** dialog opens with an embedded terminal running `claude auth login`, `codex login` or `agy login` for that directory. Follow the sign-in instructions there and click **Done**
 
-Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests using it fall back to the default account.
+Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests, projects and supervisors using it fall back to the main account. It is refused while a running supervisor uses the profile.
 
 To rename a profile, hover or focus its name and click the pencil; **Enter** saves, **Escape** cancels. Only the name changes: the directory keeps its first name, so the sign-in, conversations and the quests and projects using the profile are untouched.
 
 ### Using profiles
 
-- **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Default account** (your ambient `~/.claude` or `~/.codex`, or `agy`'s own sign-in) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
+- **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Main account** (your ambient `~/.claude` or `~/.codex`, or `agy`'s own sign-in) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
 - **Per project**: Project Settings > **Default account profile** picks a profile of any of the three agents. New quests use it when they run that profile's agent.
-- When a Claude Code quest on this machine is signed out, Sidequest opens the **Log in** dialog for its account, the default included. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
+- **Per agent**: under the profile list, **Default profiles** picks one profile for each agent that has any, or **Main account** for none. New quests and supervisors on that agent start on it unless their project's default runs the same agent. Existing quests and supervisors keep theirs.
+- **Per supervisor**: a Claude Code or Codex supervisor's rules have an **Account profile** select. See [Supervisors](/get-sidequest/docs/guides/supervisors/#rules).
+- When a Claude Code quest on this machine is signed out, Sidequest opens the **Log in** dialog for its account, the main account included. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
 - The terminal header shows the profile name while a quest runs on one, and the deprecated Usage Dashboard includes every Claude Code profile's transcripts.
+
+A new quest, from the dialog, the CLI, a Saga or an agent, starts on its own pick, else its project's default when that runs its agent, else the agent's default, else the main account. Switching a quest's or supervisor's agent picks the new agent's default the same way.

@@ -60,7 +60,7 @@ Creates a quest in the **backlog** unless `--active` is given. It takes every op
 | `--base-branch`, `--plan` | `changes` only |
 | `--agent` | `claude-code`, `codex-cli`, `copilot-cli`, `antigravity-cli`, `opencode` or `shell`. Default: the default agent setting |
 | `--model`, `--effort` | Overrides, as in the dialog |
-| `--account` | `claude-code`, `codex-cli` or `antigravity-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent |
+| `--account` | `claude-code`, `codex-cli` or `antigravity-cli`: an [account profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) of that agent. Default: the project's, when it belongs to the quest's agent, else the agent's default (`account default`), else its main account |
 | `--run-on REMOTE` | A remote's id or name, or `local`. Default: the project's, else the workspace's, else this machine |
 | `--token-budget N` | Stop the session at the first turn end past N tokens (`claude-code` Worktree and Review quests) |
 | `--supervisor` / `--no-supervisor` | Hand it to a supervisor, or skip the project's default one. The output says when the default was used |
@@ -162,6 +162,7 @@ sidequest supervisor status | read [-n LINES] | send S ...
 |---------|-------|
 | `--agent` | `claude-code`, `codex-cli`, `copilot-cli` or `opencode`. Changing it without `--model` resets the model to auto |
 | `--model` | `auto` uses the agent's default |
+| `--account ACCOUNT` / `--no-account` | A `claude-code` or `codex-cli` profile matching `--agent`, or the agent's main account. A new supervisor, or one given a new `--agent` without `--account`, takes the agent's default profile |
 | `--auto-answer on\|off` | Answer its active quests' prompts and menus |
 | `--auto-start on\|off` | Start whenever work is waiting (needs the window up and visible) |
 | `--pull-backlog on\|off`, `--ceiling N` / `--no-ceiling` | Start queued backlog quests, up to N (1--10) active at once, or with no limit |
@@ -169,7 +170,7 @@ sidequest supervisor status | read [-n LINES] | send S ...
 | `--extended-prompt on\|off`, `--extended-prompt-text TEXT` | Instructions added to its own. `--extended-prompt-file` reads a file or stdin |
 | `--reports-to S` / `--no-reports-to` | The supervisor that watches this one |
 
-A supervisor is created stopped. A running one reads its agent, model, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
+A supervisor is created stopped. A running one reads its agent, model, account, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. A Claude Code supervisor moved to another account starts a new conversation. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
 ### Sagas
 
@@ -271,9 +272,10 @@ sidequest account list
 sidequest account add NAME [--agent claude-code|codex-cli|antigravity-cli]
 sidequest account login | status | delete ACCOUNT
 sidequest account rename ACCOUNT NAME
+sidequest account default ACCOUNT | --clear AGENT
 ```
 
-`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `delete` removes the profile's directory, credentials and conversations; its quests and projects fall back to the default account.
+`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `default` makes the profile its agent's default for new quests and supervisors, as **Default profiles** in Settings does; `--clear` leaves the agent on its main account, and `list` marks each default. Existing quests and supervisors keep their profile. `delete` removes the profile's directory, credentials and conversations; its quests, projects and supervisors fall back to the main account. It is refused while a running supervisor uses the profile.
 
 ### Usage, routing rules and the Stop hook
 

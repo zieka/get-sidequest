@@ -16,15 +16,15 @@ It reads Claude Code's own transcripts, subagent transcripts included, from `~/.
 The bottom bar shows the usage limits Claude Code, Codex and Antigravity CLI have reported, grouped by agent: the agent's icon, then a chip for each of its accounts. A thin line separates the agents.
 
 - **A chip is a battery** that holds the usage left in the account's most-used limit. It is green, turns amber once 75% is used, bold at 90%, and red when empty. From 75% used, the time until the limit resets follows the battery, for example `3h 12m`.
-- **Several accounts**: when an agent has chips for two or more accounts, each starts with the first letters of its [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) name, enough to tell them apart (`W` for Work, `P` for Personal). Once an agent has profiles, only accounts signed in through a profile get chips; the default account's chip is hidden unless, for Claude Code, it is signed in to the same email as a profile.
-- **Hover** a chip for the account's name and email, then each limit window (**5-hour limit**, **Weekly limit**) as `38% remaining · 62% used`, with its reset time, and **As of** when it was read.
+- **Several accounts**: when an agent has chips for two or more accounts, each starts with the first letters of its [profile](/get-sidequest/docs/guides/agents-and-models/#account-profiles) name, enough to tell them apart (`W` for Work, `P` for Personal). Once an agent has profiles, only accounts signed in through a profile get chips; the main account's chip is hidden unless, for Claude Code, it is signed in to the same email as a profile.
+- **Hover** a chip for the account's name and email, then each limit window (**5-hour limit**, **Weekly limit**) as `38% remaining · 62% used`, with its reset time, and **As of** when it was read. A window that has reset since reads `100% remaining · reset` and the time it reset, and counts as unused in the battery.
 - **Click** it to open that agent's usage page on the web.
 
 Where the numbers come from:
 
-- **Claude Code**: the Claude Code quests on this machine, per account. Config directories signed in to the same email count as one account. A reading stays after its quests end, until its limit resets.
-- **Codex**: what Codex last recorded in your default Codex account (`~/.codex`, not its profiles) within the past week, so it can be old.
-- **Antigravity CLI**: `agy usage --json`, run for the default account and each profile every 15 minutes, every 5 while a quest runs on that account, and when you hover a chip whose reading is over a minute old (only that account is read again). An account has no chip while `agy` is missing or the account is signed out.
+- **Claude Code**: the Claude Code quests on this machine, per account. Config directories signed in to the same email count as one account. A reading stays after its quests end, and after its limits reset, as long as that directory is still signed in to the same account.
+- **Codex**: what Codex last recorded in your main Codex account (`~/.codex`, not its profiles) within the past week, so it can be old.
+- **Antigravity CLI**: `agy usage --json`, run for the main account and each profile every 15 minutes, every 5 while a quest runs on that account, and when you hover a chip whose reading is over a minute old (only that account is read again). An account has no chip while `agy` is missing or the account is signed out.
 
 ## Tabs
 
