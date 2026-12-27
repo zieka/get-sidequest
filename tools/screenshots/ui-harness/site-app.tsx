@@ -30,6 +30,7 @@ import {
   QUESTS,
   QUEST_ISSUES,
   SAGAS,
+  SAGA_TRIGGERS,
   SESSIONS,
   SUPERVISORS,
   WORKING,
@@ -253,7 +254,7 @@ const shim = installSiteShim(
       }]
     },
     list_sagas: SAGAS,
-    list_saga_triggers: [],
+    list_saga_triggers: SAGA_TRIGGERS,
     get_worktree_sizes: [],
     list_worktree_directories: [],
     get_auto_discovered_paths: { git: '/opt/homebrew/bin/git', tmux: '/opt/homebrew/bin/tmux' },
