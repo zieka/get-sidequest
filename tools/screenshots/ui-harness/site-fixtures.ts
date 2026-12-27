@@ -535,6 +535,18 @@ export const CHANGED_FILES = [
 ]
 
 
+const lastRun = (status: string, ago: number) => ({
+  id: `run-${ago}`,
+  saga_id: '',
+  version: '1.0.0',
+  status,
+  trigger: 'schedule',
+  step_node_id: null,
+  created_at: NOW - ago - 9 * MIN,
+  started_at: NOW - ago - 9 * MIN,
+  finished_at: status === 'running' ? null : NOW - ago,
+})
+
 export const SAGAS = [
   {
     id: 'saga-pr-review',
@@ -558,15 +570,94 @@ export const SAGAS = [
       { id: 'draft', kind: 'agent.task', name: 'Draft notes' },
     ],
   },
+  {
+    id: 'saga-triage',
+    name: 'Triage new issues',
+    description: 'Label each new issue, find duplicates, and suggest an owner.',
+    project_ids: ['p-api', 'p-web'],
+    last_run: lastRun('succeeded', 40 * MIN),
+    steps: [
+      { id: 'start', kind: 'trigger.schedule', name: 'Start' },
+      { id: 'triage', kind: 'agent.task', name: 'Triage' },
+    ],
+  },
+  {
+    id: 'saga-deps',
+    name: 'Update dependencies',
+    description: 'Bump minor versions, run the tests, and open one pull request.',
+    project_ids: ['p-web'],
+    last_run: lastRun('succeeded', 5 * HOUR),
+    steps: [
+      { id: 'start', kind: 'trigger.schedule', name: 'Start' },
+      { id: 'bump', kind: 'agent.task', name: 'Bump versions' },
+    ],
+  },
+  {
+    id: 'saga-flaky',
+    name: 'Fix flaky tests',
+    description: 'Find the test that failed most this week and fix it.',
+    project_ids: ['p-api'],
+    last_run: lastRun('failed', 7 * HOUR),
+    steps: [
+      { id: 'start', kind: 'trigger.schedule', name: 'Start' },
+      { id: 'fix', kind: 'agent.task', name: 'Fix' },
+    ],
+  },
+  {
+    id: 'saga-first-pass',
+    name: 'First-pass review',
+    description: 'Review each new pull request, then ask before posting comments.',
+    project_ids: ['p-api'],
+    active_runs: 1,
+    last_run: lastRun('running', 0),
+    steps: [
+      { id: 'start', kind: 'trigger.event', name: 'Start' },
+      { id: 'review', kind: 'agent.task', name: 'Review' },
+    ],
+  },
+  {
+    id: 'saga-docs-check',
+    name: 'Check docs for drift',
+    description: 'Compare the change with the docs and list what is now wrong.',
+    project_ids: ['p-docs'],
+    last_run: lastRun('succeeded', 2 * DAY),
+    steps: [
+      { id: 'start', kind: 'trigger.event', name: 'Start' },
+      { id: 'compare', kind: 'agent.task', name: 'Compare' },
+    ],
+  },
 ].map(({ steps, ...saga }) => ({
-  ...saga,
   version: '1.0.0',
   published_inputs: '{}',
   unpublished_changes: false,
   cover: null,
   last_run: null,
   active_runs: 0,
+  ...saga,
   updated_at: NOW,
   steps: steps.map((step, index) => ({ ...step, x: index * 240, y: 0, event: null, rrule: null })),
   legs: steps.slice(1).map((step, index) => ({ from: steps[index].id, to: step.id })),
 }))
+
+const sagaTrigger = (saga_id: string, rrule: string | null, enabled = true) => ({
+  saga_id,
+  kind: rrule ? 'trigger.schedule' : 'trigger.event',
+  event: rrule ? null : 'github.pull_request.opened',
+  version: '1.0.0',
+  enabled,
+  rrule,
+  next_fire_at: rrule && enabled ? NOW + 15 * HOUR : null,
+  last_fired_at: null,
+  last_skipped_at: null,
+  last_checked_at: NOW - MIN,
+  last_error: null,
+  stopped: false,
+})
+
+export const SAGA_TRIGGERS = [
+  sagaTrigger('saga-triage', 'RRULE:FREQ=DAILY;BYHOUR=8'),
+  sagaTrigger('saga-deps', 'RRULE:FREQ=DAILY;BYHOUR=3'),
+  sagaTrigger('saga-flaky', 'RRULE:FREQ=DAILY;BYHOUR=4', false),
+  sagaTrigger('saga-first-pass', null),
+  sagaTrigger('saga-docs-check', null),
+]

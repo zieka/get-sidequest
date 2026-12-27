@@ -29,21 +29,26 @@ Sagas replace recurring quests. Sidequest 0.83 converts each recurring quest int
 
 ## The Sagas list
 
-Each Saga is a card showing:
+Sagas are grouped under how they start: **Manual dispatch**, a schedule's frequency (such as **Daily**), or a GitHub event.
 
-- its cover, name and version: **Draft** (never published), **v1.2.0**, or **v1.2.0, edited** when the draft has unpublished changes;
-- its description, or its steps in run order (steps that run in parallel share a stage, as in "Plan → Frontend, Backend");
-- the projects it works in -- click one to show only that project's Sagas;
-- how it starts (hover a schedule for the next run). **Not starting** means its trigger is failing, **Off after failed runs** that it [turned itself off](#after-repeated-failures);
-- its last run (**Never run**, **Running for…**, **Succeeded…**, **Failed…**, **Canceled…**, or **N runs in flight**);
-- an on/off switch, for a published Saga that starts on a schedule or an event;
+Above each Saga's card:
+
+- its name;
+- its last run (**Never run**, **Running for…**, **Succeeded…**, **Failed…**, **Canceled…**, or **N runs in flight**). Before it, **Not starting** means its trigger is failing, **Off after failed runs** that it [turned itself off](#after-repeated-failures); hover either for why;
+- its version: **Draft** (never published), **v1.2.0**, or **v1.2.0, edited** when the draft has unpublished changes;
+- an on/off switch, for a published Saga that starts on a schedule or an event -- hover a schedule's for the next run;
 - **Run** (the play button) and **More**, with **Choose cover art**, [export](#export-and-import) and **Delete**.
 
-Above the cards are **Search Sagas**, **Group by** (**Trigger** or **Color**; your choice is kept), a **Projects** filter (**All projects**, one project, or **No project yet**), [**Import**](#export-and-import) and [**New Saga**](#describe-a-saga) (**New Saga in** _project_ while filtered).
+On the card, over its cover:
+
+- its description, or its steps in run order (steps that run in parallel share a stage, as in "Plan → Frontend, Backend");
+- the projects it works in -- click one to show only that project's Sagas.
+
+Above the list are **Search Sagas**, a **Projects** filter (**All projects**, one project, or **No project yet**), [**Import**](#export-and-import) and [**New Saga**](#describe-a-saga) (**New Saga in** _project_ while filtered).
 
 Deleting a Saga removes its versions and run history. Quests its runs started stay on the board.
 
-**Choose cover art** offers **Retro graphics**, **Apps** and **General icons** on a **Background** colour, or **Upload an image** that you can zoom and position. Custom colours other Sagas use appear as swatches. The card takes the cover's colour. You can also open the picker from the cover square on the Start step.
+**Choose cover art** offers **Retro graphics**, **Apps** and **General icons** on a **Background** colour, or **Upload an image** that you can zoom and position. An image uploaded before 0.95 needs a new upload to look sharp. Custom colours other Sagas use appear as swatches. You can also open the picker from the cover square on the Start step.
 
 ## Building a Saga
 
@@ -81,7 +86,7 @@ The agent doesn't publish or run the Saga. A step that needs another project get
 
 ### Export and import
 
-- **Export JSON** in the editor header saves the draft (as it is now, unpublished changes included) or any published version to a JSON file. A card's **More** menu exports its draft or newest version.
+- **Export JSON** in the editor header saves the draft (as it is now, unpublished changes included) or any published version to a JSON file. A Saga's **More** menu in the list exports its draft or newest version.
 - **Import** above the list adds a Saga from an exported file. If you already have the Saga the file names, Sidequest asks first: **Replace draft** replaces only its draft; published versions and run history stay.
 
 ### Steps
@@ -171,11 +176,11 @@ Pick **Starts** on the Start card:
 
 **Run** starts any Saga by hand, whatever its Start says.
 
-A schedule or event starts runs only once the Saga is [published](#versions), and always runs the newest published version: editing the draft, its Start included, changes nothing until you publish. Select the Start step to see what is in effect -- **Run v1.0.0 on its schedule** (or **for each pull request**, **for each review request**, **for each mention** or **for each issue**) with a switch, the next run, the last start, and **Passed over…** when one was skipped. The card in the list has the same switch. Turning it back on starts from then: anything that came due or opened while it was off is passed over.
+A schedule or event starts runs only once the Saga is [published](#versions), and always runs the newest published version: editing the draft, its Start included, changes nothing until you publish. Select the Start step to see what is in effect -- **Run v1.0.0 on its schedule** (or **for each pull request**, **for each review request**, **for each mention** or **for each issue**) with a switch, the next run, the last start, and **Passed over…** when one was skipped. The list has the same switch above the Saga's card. Turning it back on starts from then: anything that came due or opened while it was off is passed over.
 
 ### After repeated failures
 
-When three runs in a row from its schedule or event fail, a trigger turns itself off, so a broken Saga stops spending agent time. The card reads **Off after failed runs**; hover it, or select the Start step, for the last run's error.
+When three runs in a row from its schedule or event fail, a trigger turns itself off, so a broken Saga stops spending agent time. The list shows **Off after failed runs** above its card; hover it, or select the Start step, for the last run's error.
 
 - A successful run starts the count over. Canceled runs, runs a Guard stopped, and runs started by hand or by another Saga don't count.
 - Fix the Saga, then turn the switch back on. Publishing alone leaves it off.
@@ -234,7 +239,7 @@ Publish is off while the Saga has errors (**Fix the issues first**) or nothing c
 
 ## Running and inspecting runs
 
-Click **Run** on a card or in the editor. A Saga with inputs asks for them first (**Start run**). The run opens on its graph, each step marked **Not started**, **Waiting for its agent**, **Done**, **Failed**, **Skipped** or **Canceled**. A waiting card says what it waits on, such as **Waiting for you** or **Waiting until…**.
+Click **Run** in the list or in the editor. A Saga with inputs asks for them first (**Start run**). The run opens on its graph, each step marked **Not started**, **Waiting for its agent**, **Done**, **Failed**, **Skipped** or **Canceled**. A waiting card says what it waits on, such as **Waiting for you** or **Waiting until…**.
 
 The run panel shows the run's status, what started it (its schedule, a pull request, a review request, a mention, an issue or another Saga), **Waiting on…**, the **Result** and a **History** of events. Select a step to see what it was **Given** and what it **Reported**, with **Open its quest** (or **Open its run** for a Run Saga step). **Preview** beside a value opens it over the graph as a readable document, markdown rendered; Esc closes it.
 
@@ -316,7 +321,7 @@ Each becomes a Start **On a schedule** with the same rule, wired to one Quest st
 | Recurring quest | Saga |
 |-----------------|------|
 | **Run now** | **Run** |
-| Enable switch | The switch on the Saga's card |
+| Enable switch | The switch above the Saga's card |
 | **History** | **Runs** |
 | **After N runs** | Keeps the runs it had left |
 | Previous run still open: skipped | Same: the occurrence is passed over |
