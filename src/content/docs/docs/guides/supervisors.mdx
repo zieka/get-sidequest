@@ -19,27 +19,28 @@ For an agent that looks after the whole board instead of a group of quests, see 
 
 Click the **robot** button on the left of the bottom bar, after Sagas (tooltip **Supervisors**), to open your team. The robot is awake while any supervisor is running and shows an orange **!** when a running supervisor has a quest that needs your attention.
 
-The strip along the bottom holds the whole team, running supervisors first. Each shows its portrait, name and whether it is **Running** or **Stopped**, and how many of its quests need attention or, while it is stopped, are queued. Hover one for its rules. Click one, or use the arrow keys, to put it on the stage above.
+The strip along the bottom holds the whole team, running supervisors first. Each shows its portrait, name and whether it is **Running** or **Stopped**, and how many of its quests need attention or, while it is stopped, are queued. Hover one for its rules. Click one, or use the arrow keys, to put it on the stage above. **New supervisor**, at the end of the strip, creates one and opens its **Settings** with the name ready to type over.
 
-The stage shows the chosen supervisor:
+The stage shows the chosen supervisor in three tabs. The tab stays the same when you pick another supervisor.
 
-- **Open**, **Clone** and **Start** / **Stop**. Double-clicking it in the strip, or Enter, also opens it.
-- Its load, such as `3 of 10 working, 2 queued, 1 held`, and who it reports to.
-- **Rules** -- which are on, and its agent and model.
-- **Working** -- its active quests, those that need attention first. Click one to open it.
+- **Overview**:
+  - Its load, such as `3 of 10 working, 2 queued, 1 held`, and who it reports to.
+  - **Rules** -- which are on, and its agent and model.
+  - **Working** -- its active quests. Those that need attention come first, with what they ask.
+  - **Up next** -- its queue, pulled from the top. Drag quests to reorder them. Held ones sit at the end, marked **Held**.
+- **Chat** -- its live session, where you can type to it. Double-clicking a supervisor in the strip, or Enter, also opens it. Esc and Tab go to the agent there; press Shift+Esc to leave.
+- **Settings** -- its appearance and [rules](#rules).
 
-The header counts who is **On duty** (running) and **Resting** (stopped). **N need attention** takes you to the next supervisor with a quest waiting on you. **Find a supervisor or quest…** narrows the strip to supervisors whose name or quests match; Esc clears it, and a second Esc closes the screen. **New supervisor** creates one, and **Clone one** [copies one](#cloning-a-supervisor).
+Beside the tabs are [**Assign quests**](#assigning-quests), [**Clone**](#cloning-a-supervisor) and **Start** / **Stop**. Click the supervisor's name to rename it, or a quest to open it.
 
-### A supervisor's page
-
-**Open** shows one supervisor's page: its conversation, its rules, its **Working** and **Up next** quests, and **Unassigned**, the active and backlog quests that have no supervisor. This is where you drag quests between supervisors and reorder a queue. Held quests sit at the end of **Up next**, marked **Held**. **All supervisors**, or Esc, takes you back to the team; while you type in the conversation, press Shift+Esc to leave it first.
+The header counts who is **On duty** (running) and **Resting** (stopped). **N need attention** takes you to the next supervisor with a quest waiting on you. **Find a supervisor or quest…** narrows the strip to supervisors whose name or quests match; Esc clears it, and a second Esc closes the screen.
 
 ### Assigning quests
 
 Any of these hands a quest to a supervisor:
 
-- On [a supervisor's page](#a-supervisors-page), **drag** a quest from **Unassigned** onto a supervisor. Where you drop it in **Up next** sets its position in the queue; an amber line shows exactly where it will land.
-- **Drag a project header** from **Unassigned** onto a supervisor to hand over every open quest in that project at once. Quests created later are not assigned automatically unless the project has a default supervisor.
+- On [the Supervisors screen](#the-supervisors-screen), click **Assign quests**. It lists every active and backlog quest that has no supervisor, by project. Tick quests, or a project to tick all of its quests listed, then click **Assign to** *name*. A filter narrows the list; quests you ticked before filtering stay ticked. Backlog quests go to the end of the queue. Quests created later are not assigned automatically unless the project has a default supervisor.
+- To move a quest to another supervisor, **drag** it from **Working** or **Up next** onto that supervisor in the strip, or onto **New supervisor** to create one for it. A queued quest goes to the end of the new queue.
 - Right-click a quest card in the quest log and pick a supervisor under **Add to Supervisor**. The menu is disabled until a supervisor exists.
 - Right-click a [quest group](/get-sidequest/docs/guides/quest-types/#quest-groups)'s header and pick a supervisor under **Add All to Supervisor**, or **Add Unassigned to Supervisor** to skip quests that already have one.
 - Pick a **Supervisor** in the Create Quest or Edit Quest dialog.
@@ -47,11 +48,11 @@ Any of these hands a quest to a supervisor:
 - Wire a Saga's Quest step to a supervisor card (see [Sagas and supervisors](#sagas-and-supervisors)).
 - From a terminal or another agent, `sidequest quest assign`. See the [CLI reference](/get-sidequest/docs/advanced/cli/).
 
-A quest belongs to at most one supervisor, and Shell quests can't have one. To take a quest back, hover it on its supervisor's page and click **Unassign**, drag it back to **Unassigned**, choose **None** under **Add to Supervisor**, or set its supervisor to **None** in Edit Quest. Unsupervised quests behave exactly as before -- they run, but nobody answers their prompts for you.
+A quest belongs to at most one supervisor, and Shell quests can't have one. To take a quest back, hover it on its supervisor's **Overview** and click the **X** (**Unassign**), choose **None** under **Add to Supervisor**, or set its supervisor to **None** in Edit Quest. Unsupervised quests behave exactly as before -- they run, but nobody answers their prompts for you.
 
 **Move to Backlog** on a supervised quest holds it: it stays in **Up next**, marked **Held**, and is not pulled again until you edit or start it. `sidequest quest backlog` does the same from a terminal; `sidequest quest hold` holds a quest already in the backlog, and `release` lets it be pulled again.
 
-Quest cards show the supervisor's icon when they are supervised (a small robot unless you picked another [appearance](#rules)); click it to open the supervisor's chat while it runs, or its page with that quest highlighted while it is stopped. Closing a chat opened from a card returns you to where you were.
+Quest cards show the supervisor's icon when they are supervised (a small robot unless you picked another [appearance](#rules)); click it to open the supervisor's chat while it runs, or the Supervisors screen with that quest highlighted while it is stopped. Closing a chat opened from a card returns you to where you were.
 
 ## What a supervisor does
 
@@ -84,16 +85,16 @@ When quests join a running supervisor's group, Sidequest nudges it within second
 
 Sidequest itself, not the agent, handles the queue: while a supervisor is running and **Pull backlog to active** is on, the top quest in **Up next** is promoted whenever fewer than **ceiling** of its quests are active, and its session is launched in the background. With no ceiling, it keeps promoting, one quest per 30-second check.
 
-To see the supervisor think, open its page while it runs: its conversation is its live session, and you can type to it there. From a terminal, `sidequest supervisor status`, `read` and `send` watch and answer it (see the [CLI reference](/get-sidequest/docs/advanced/cli/)).
+To see the supervisor think, open its **Chat** tab while it runs: it is the live session, and you can type to it there. From a terminal, `sidequest supervisor status`, `read` and `send` watch and answer it (see the [CLI reference](/get-sidequest/docs/advanced/cli/)).
 
 ## Rules
 
-A supervisor's rules are on [its page](#a-supervisors-page). Most options are baked into the session's prompt, so they are locked while the supervisor is running; stop it, change them, and start it again.
+A supervisor's rules are on its **Settings** tab. Most options are baked into the session's prompt, so they are locked while the supervisor is running; stop it, change them, and start it again.
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| **Appearance** | Classic | At the top, beside its portrait: **Classic** (the robot) or one of sixteen characters -- Questkeeper, Astral Owl, Moss Golem, Neon Navigator, Clockwork Curator, Lantern Wisp, Coral Diver, Frost Fox, Ember Smith, Mushroom Scout, Sun Beetle, Rain Frog, Rose Moth, Sand Sailor, Jade Dragon, Plum Bat. A character's icon replaces the robot on its quests' cards, faded while the supervisor is stopped (editable while running) |
-| **Name** | "New supervisor" | Click the name on its page to edit it (editable while running) |
+| **Appearance** | Classic | At the top: **Classic** (the robot) or one of sixteen characters -- Questkeeper, Astral Owl, Moss Golem, Neon Navigator, Clockwork Curator, Lantern Wisp, Coral Diver, Frost Fox, Ember Smith, Mushroom Scout, Sun Beetle, Rain Frog, Rose Moth, Sand Sailor, Jade Dragon, Plum Bat. A character's icon replaces the robot on its quests' cards, faded while the supervisor is stopped (editable while running) |
+| **Name** | "New supervisor" | Click the name on the stage to edit it (editable while running) |
 | **Reports to** | None | Another supervisor that watches this one's session (editable while running) |
 | **Agent** | Claude Code | Claude Code, Codex CLI, Copilot CLI or OpenCode. Changing it resets **Model** to Auto and **Account profile** to the new agent's default |
 | **Model** | Auto (agent default) | A model from the chosen agent's list, a recently used one, or any model id. Takes effect on the next start |
@@ -103,7 +104,7 @@ A supervisor's rules are on [its page](#a-supervisors-page). Most options are ba
 | **Pull backlog to active** | On | Promote queued quests as slots free up, up to the **ceiling** (1--10, default 3). Tick **no limit** to drop the ceiling |
 | **Close completed quests** | Off | Complete quests that meet the criteria you describe in the text box |
 | **Extended prompt** | Off | Extra instructions appended to the supervisor's prompt |
-| **Delete supervisor** | | At the bottom of the rules. The confirmation lists what still uses it: projects that default to it (the default is cleared), open quests (unassigned; queued ones stop being pulled), supervisors reporting to it (they become top-level) and Sagas (quests wired to it run unsupervised) |
+| **Delete supervisor** | | At the bottom of the tab. The confirmation lists what still uses it: projects that default to it (the default is cleared), open quests (unassigned; queued ones stop being pulled), supervisors reporting to it (they become top-level) and Sagas (quests wired to it run unsupervised) |
 
 See [Supervisor Customization](/get-sidequest/docs/advanced/supervisor-customization/) for how the prompt is assembled, what each agent supports, and examples of close criteria and extended prompts.
 
@@ -111,7 +112,7 @@ You can also manage supervisors from a terminal with `sidequest supervisor`; see
 
 ### Cloning a supervisor
 
-**Clone** (called **Duplicate** before 0.96) makes a new, stopped supervisor with the same rules, prompts, appearance and **Reports to**, and opens its page with the name ready to type over. It works while the original runs. The copy starts with no quests, and isn't any project's default, in any Saga or anyone's parent; it has its own conversation and notes. From a terminal, use `sidequest supervisor create <name> --from <supervisor>`.
+**Clone** (called **Duplicate** before 0.96) makes a new, stopped supervisor with the same rules, prompts, appearance and **Reports to**, and opens its **Settings** with the name ready to type over. It works while the original runs. The copy starts with no quests, and isn't any project's default, in any Saga or anyone's parent; it has its own conversation and notes. From a terminal, use `sidequest supervisor create <name> --from <supervisor>`.
 
 ## Starting and stopping
 
@@ -138,6 +139,6 @@ In a [Saga](/get-sidequest/docs/guides/sagas/), a supervisor appears as a card. 
 ## Tips
 
 - **One supervisor per kind of work.** Keep a cheap Sonnet supervisor for chores and a careful Opus one for feature branches; the ceiling on each controls how much runs in parallel.
-- **Order the queue deliberately.** The top of **Up next** is pulled first; drag quests on a supervisor's page to reorder them.
+- **Order the queue deliberately.** The top of **Up next** is pulled first; drag quests there to reorder them.
 - **Watch the orange badge.** The robot's **!** means a supervisor chose not to act on something. Open the quest and answer it yourself.
 - **Supervisors run unattended with permissions bypassed.** They have full shell access; the `sidequest` CLI keeps them to their own group, but that guards against slips, not misuse. Give them close criteria you would be happy to have applied unattended.
