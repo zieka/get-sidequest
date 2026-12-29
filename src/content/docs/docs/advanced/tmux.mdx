@@ -91,7 +91,7 @@ The embedded terminal keeps no scrollback of its own; scrolling in the UI scroll
 **Settings > Tools > Tmux Mode** chooses how input is handled:
 
 - **Chill mode** (default) -- tmux mouse mode is on, and Sidequest translates your wheel and clicks into tmux mouse reports while keeping text selection and the right-click menu native. Typing automatically leaves tmux copy mode.
-- **Mouse mode** -- native tmux mouse mode; selection follows tmux and the right-click menu is unavailable.
+- **Mouse mode** -- native tmux mouse mode; selection follows tmux, and the right-click menu opens only when text is selected.
 - **Raw tmux** -- mouse mode off; tmux receives raw input for users who want native tmux keybindings.
 
 Changing the mode shows a toast asking you to reload so existing sessions pick it up.

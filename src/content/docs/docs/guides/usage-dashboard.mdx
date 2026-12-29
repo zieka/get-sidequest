@@ -24,7 +24,7 @@ Where the numbers come from:
 
 - **Claude Code**: the Claude Code quests on this machine, per account. Profiles signed in to the same email show the same numbers. A reading stays after its quests end, and after its limit resets, while the profile is still signed in to that account.
 - **Codex**: what Codex last recorded for each account, in `~/.codex` or a profile. Codex reports only while it runs, so a reading can be days old. It stays while the account is signed in. Profiles signed in to the same account show the same numbers.
-- **Antigravity CLI**: `agy usage --json`, run for the main account and each profile every 15 minutes, every 5 while a quest runs on that account, and when you hover a chip whose reading is over a minute old (only that account is read again). An account has no chip while `agy` is missing or the account is signed out.
+- **Antigravity CLI**: `agy usage --json`, run for the main account and each profile every 15 minutes, every 5 while a quest runs on that account, and when you hover a chip whose reading is over a minute old (only that account is read again). No account has a chip while `agy` isn't installed. When an account is signed out or `agy` can't report its usage, the main account has no chip, and a profile's chip shows a warning icon instead of the bars: hover it for the reason, such as Google wanting the account verified. When `agy` gives a Google link that fixes it, a click opens that instead of the usage page.
 
 ## Tabs
 
