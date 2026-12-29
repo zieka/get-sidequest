@@ -7,17 +7,17 @@ Tauri bridge and renders real components in a plain browser.
 
 ## One-time setup
 
-1. Check out Sidequest commit `0c1f6b9b` (v0.95.0), then copy `ui-harness/*` from this directory
+1. Check out Sidequest commit `dfe28269` (v0.96.0), then copy `ui-harness/*` from this directory
    into `<sidequest-repo>/tools/ui-harness/`.
 2. In the Sidequest repo: `bun install`.
 
 ## Capture
 
-`supervisor.png`, `journals.png` and `active-quests.png` were last captured at v0.88.0 (`85751f88`); 0.89–0.95 didn't change them. `sidequest.png` (hero), the only one with the bottom bar's usage chips, and `quest-board.png` were recaptured at v0.94.0; `terminal.png` and `create-quest.png` at v0.91.0; `sagas.png` at v0.95.0. The fixtures have since gained account profiles, so a new `create-quest.png` also shows **Account profile**.
+`journals.png` and `active-quests.png` were last captured at v0.88.0 (`85751f88`); 0.89–0.96 didn't change them. `supervisor.png` and `sidequest.png` (hero), the only one with the bottom bar, were recaptured at v0.96.0; `quest-board.png` at v0.94.0; `terminal.png` and `create-quest.png` at v0.91.0; `sagas.png` at v0.95.0. The fixtures have since gained account profiles, so a new `create-quest.png` also shows **Account profile**.
 
 ```bash
 cd <sidequest-repo>
-bun run harness &                                   # vite on :1437
+bun run harness &                                   # vite on :1437; if taken, `bunx vite --port N` and HARNESS_PORT=N below
 
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --remote-debugging-port=9333 \

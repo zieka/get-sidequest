@@ -3,7 +3,7 @@ title: Tmux Configuration
 description: How Sidequest uses tmux for session management, and what it changes.
 ---
 
-Sidequest uses **tmux** to manage persistent terminal sessions for every quest, supervisor and council. Each agent runs inside a tmux session, which allows sessions to survive app restarts, disconnects, and system sleep.
+Sidequest uses **tmux** to manage persistent terminal sessions for every quest, supervisor, squire and council. Each agent runs inside a tmux session, which allows sessions to survive app restarts, disconnects, and system sleep.
 
 ## Why Tmux?
 
@@ -20,6 +20,7 @@ All Sidequest tmux sessions use the prefix `sq-`:
 ```
 sq-<quest-uuid>                  # Quest session
 sq-supervisor-<supervisor-id>    # Supervisor session
+sq-squire-<squire-id>            # Squire session
 sq-council-<quest-uuid>          # Council review session
 sq-profile-login-<profile-id>    # Temporary session for a profile's sign-in
 ```
@@ -137,7 +138,7 @@ Sidequest could not find tmux on your system. Install it using the commands abov
 
 ### Sessions survive after quitting Sidequest
 
-This is by design. When you reopen Sidequest, it reconciles with existing `sq-` sessions and reattaches automatically. Sessions whose quest or supervisor no longer exists are listed under **Settings > Storage > Orphaned Tmux Sessions**; or from the shell:
+This is by design. When you reopen Sidequest, it reconciles with existing `sq-` sessions and reattaches automatically. Sessions whose quest, supervisor or squire no longer exists are listed under **Settings > Storage > Orphaned Tmux Sessions**; or from the shell:
 
 ```bash
 # Kill a specific session

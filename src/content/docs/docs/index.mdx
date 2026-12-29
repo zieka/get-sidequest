@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.95**.
+This documentation describes Sidequest **0.96**.
 
 ## Quick Links
 
@@ -14,6 +14,7 @@ This documentation describes Sidequest **0.95**.
 - [Quest Types](/get-sidequest/docs/guides/quest-types/) -- Worktree, Current Branch and Review quests
 - [Agents and Models](/get-sidequest/docs/guides/agents-and-models/) -- Pick an agent, a model and an effort level, or let the smart router choose
 - [Supervisors](/get-sidequest/docs/guides/supervisors/) -- Group quests under an agent that answers prompts and pulls work from a queue
+- [Squires](/get-sidequest/docs/guides/squires/) -- An always-on agent that looks after the whole board
 - [Sagas](/get-sidequest/docs/guides/sagas/) -- Saved agent workflows that run on a schedule, a GitHub event, or a click
 - [Journals](/get-sidequest/docs/guides/journals/) -- Automatic notes that later quests read as memory
 - [Sidequest CLI](/get-sidequest/docs/advanced/cli/) -- Drive the whole board from a terminal, for you, your scripts and your agents
@@ -22,6 +23,16 @@ This documentation describes Sidequest **0.95**.
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.96:
+
+- **[Squires](/get-sidequest/docs/guides/squires/)**: always-on agents that look after the board on the duties you write. By default they ask before each change. Their settings are guardrails, not a sandbox.
+- **[A new Supervisors screen](/get-sidequest/docs/guides/supervisors/#the-supervisors-screen)** shows one supervisor at a time above a strip of your whole team, and finds supervisors by name or quest. Six new characters. **Duplicate** is now **Clone**.
+- **[Complete quests on merge](/get-sidequest/docs/guides/github/#complete-quests-on-merge)**, a project setting, off by default.
+- **[Continue a refused quest on another model](/get-sidequest/docs/guides/agents-and-models/#when-a-models-safeguards-stop-a-quest)** when a model's safeguards stop a Claude Code quest.
+- **New quest from selection**: select text in a quest's terminal and right-click it.
+- **Sagas**: [choice inputs and defaults](/get-sidequest/docs/guides/sagas/#inputs), and [picking projects at Run](/get-sidequest/docs/guides/sagas/#picking-projects-at-run) to start one run in each.
+- **`sidequest quest wait`** waits until a quest is idle, waiting or complete, and **`sidequest quest status`** shows how full a Claude Code quest's context is. See the [CLI reference](/get-sidequest/docs/advanced/cli/#watch-and-answer-an-agent).
 
 New in 0.95:
 

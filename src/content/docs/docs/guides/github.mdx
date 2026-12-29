@@ -15,6 +15,7 @@ Sidequest talks to GitHub through the `gh` CLI. Install it, run `gh auth login`,
 | Review a pull request in an isolated worktree | Project menu > **Review Pull Request...**, or a **Review** quest |
 | Start a Saga when a pull request or issue opens, your review is requested, or a pull request comment mentions you | A [Saga](/get-sidequest/docs/guides/sagas/#github-events)'s Start card > **Starts** |
 | Issue and pull-request badges on quest cards | Quest log |
+| Complete Worktree quests when their pull request merges | Project Settings, [off by default](#complete-quests-on-merge) |
 | Images attached to private-repo issues | Issue details |
 
 ## Issues browser
@@ -43,7 +44,7 @@ Quest cards show small GitHub badges, polled every 60 seconds:
 
 - **Issue badge** -- green when open, purple when closed. The tooltip lists each linked issue.
 - **Blocked badge** -- a red mark when an open linked issue is blocked by another open issue. The tooltip names the first blocker; click it to open the blocked issue.
-- **Pull-request badge** -- the newest PR for the quest's branch: green open, grey draft, purple merged, red closed, and a grey archive icon once the PR is archived (a merged one stays purple). A PR merged while the quest is still active turns amber and the card's status reads **Ready to close**.
+- **Pull-request badge** -- the newest PR for the quest's branch: green open, grey draft, purple merged, red closed, and a grey archive icon once the PR is archived (a merged one stays purple). A PR merged while the quest is still active turns amber and the card's status reads **Ready to close**. Sidequest can [complete it for you](#complete-quests-on-merge).
 
 An open PR's badge also carries up to two marks, spelled out in its tooltip:
 
@@ -53,6 +54,20 @@ An open PR's badge also carries up to two marks, spelled out in its tooltip:
 Click a badge to open the issue or PR. **Option-click** the PR badge of a Worktree quest to pick a different PR to track (search by title, number, author or branch); **Follow the quest's branch** returns to the automatic lookup. Review quests always track the PR they were created for.
 
 If GitHub is unreachable or rate-limited, existing badges stay as they were rather than disappearing.
+
+## Complete quests on merge
+
+Turn on **Complete quests when their pull request merges** in a git project's **Project Settings** (or `sidequest project set PROJECT --complete-on-merge on`). It is off by default. Every 3 minutes, Sidequest completes the project's active Worktree quests whose pull request has merged, and notifies you. It follows the pull request on the quest's badge, including one you picked. Quests whose pull request merged before you turned it on are completed too.
+
+A quest stays open while:
+
+- its agent is starting, working, running background work, or waiting on a question or a usage limit;
+- its last turn was cut off by an error, a sign-out or the model's safeguards, or its prompt holds unsent text;
+- its session is up and runs an agent whose screen Sidequest can't read, such as Antigravity CLI;
+- its worktree has uncommitted files, or isn't at the commit that merged;
+- its supervisor is running, or its Saga step hasn't reported.
+
+It is completed at a later check once that clears; Sidequest's log says what it is waiting for. Quests on a remote machine are never completed this way. A quest you restore isn't completed again for the same merge. Completing works as if you did it: the worktree is kept for the [Quest Retention](/get-sidequest/docs/guides/settings/#storage) window, or deleted with the quest at once when retention is disabled.
 
 ## Review quests
 

@@ -1,13 +1,13 @@
 ---
 title: Sidequest CLI
-description: The sidequest and sidequest-journal command-line tools that agents (and you) use to drive the board, supervisors, Sagas, projects, journals and settings.
+description: The sidequest and sidequest-journal command-line tools that agents (and you) use to drive the board, supervisors, squires, Sagas, projects, journals and settings.
 ---
 
-Sidequest installs two command-line tools into `~/.sidequest/bin/` at every launch and puts that directory first on `PATH` inside every local quest and supervisor session. Agents use them through the skills Sidequest writes to `~/.claude/skills/`; you can use them from any terminal.
+Sidequest installs two command-line tools into `~/.sidequest/bin/` at every launch and puts that directory first on `PATH` inside every local quest, supervisor and squire session. Agents use them through the skills Sidequest writes to `~/.claude/skills/`; you can use them from any terminal.
 
 | Command | Needs the app running? | What it does |
 |---------|------------------------|--------------|
-| `sidequest` | Yes -- talks to the app over `~/.sidequest/sidequest.sock` | Everything the board does: quests, supervisors, Sagas, projects, journal entries, settings, remotes, accounts, usage, routing rules, the Stop hook, disk cleanup |
+| `sidequest` | Yes -- talks to the app over `~/.sidequest/sidequest.sock` | Everything the board does: quests, supervisors, squires, Sagas, projects, journal entries, settings, remotes, accounts, usage, routing rules, the Stop hook, disk cleanup |
 | `sidequest-journal` | No -- reads the journal files and index directly | Search and write journal entries |
 
 Add `~/.sidequest/bin` to your own `PATH` to call them by name outside a quest. A quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/) does not get it: Sidequest isn't installed there.
@@ -21,7 +21,7 @@ The commands are grouped by noun. Each section below gives a synopsis and the op
 ### Conventions
 
 - **`--json`** works on every command and prints the app's reply as JSON.
-- **Naming things.** A quest is its id or the id's first 4+ characters, as `quest list` prints it. A project is its id, path or name; a workspace, supervisor, Saga, remote or account is its id (or a 4+ character prefix, for workspaces, supervisors and Sagas) or its name in any case.
+- **Naming things.** A quest is its id or the id's first 4+ characters, as `quest list` prints it. A project is its id, path or name; a workspace, supervisor, squire, Saga, remote or account is its id (or a 4+ character prefix, for workspaces, supervisors, squires and Sagas) or its name in any case.
 - **Inside a quest**, leave out the quest id on `show`, `edit`, `complete`, `status`, `read`, `attention`, `assign`, `hold`, `handoff` and similar verbs to mean the quest you are running in. Leave out `--project` to mean the project containing the current directory.
 
 | Exit code | Meaning |
@@ -30,14 +30,17 @@ The commands are grouped by noun. Each section below gives a synopsis and the op
 | `1` | Sidequest answered and refused; the message says why |
 | `2` | Usage error (bad flag or value) |
 | `3` | Sidequest is not running, or did not answer in time |
-| `4` | Text reached an agent's prompt but was not submitted (`send`, `nudge`, `handoff`) |
+| `4` | Text reached an agent's prompt but was not submitted (`send`, `nudge`, `wake`, `handoff`) |
+| `5` | `quest wait` timed out; run it again |
+| `6` | `quest wait`: the quest can't get there unless someone steps in |
+| `7` | In a [squire's session](#inside-a-squires-session): held for your approval, not run |
 
 ### Quests
 
 ```
 sidequest quest create | list | show | edit
 sidequest quest activate | backlog | complete | restore | delete | restart
-sidequest quest status | read | send | attention clear|set
+sidequest quest status | wait | read | send | attention clear|set
 sidequest quest assign | unassign | hold | release | reorder
 sidequest quest handoff
 sidequest quest attach | attachments | detach
@@ -106,17 +109,34 @@ sidequest quest edit [QUEST] [--title ...] [-d ...] [--model ...] [--effort ...]
 
 ```
 sidequest quest status [QUEST]
+sidequest quest wait QUEST --until idle|waiting|complete [--timeout 30m]
 sidequest quest read [QUEST] [-n LINES]
 sidequest quest send QUEST [--interrupt] <TEXT | --file PATH>
 sidequest quest send QUEST <--choice N|LABEL | --enter>
 sidequest quest attention clear|set [QUEST]
 ```
 
-`status` says whether the agent is **working**, **idle** or **waiting** (a menu or question hides its prompt box; a numbered menu's options are listed) and whether its session is alive. `read` prints the last 100 lines of its screen (`-n` up to 1000).
+`status` says whether the agent is **working**, **idle** or **waiting** (a menu or question hides its prompt box; a numbered menu's options are listed) and whether its session is alive or failed to start. While one starts, the text can say `not running` or `waiting`; `--json` adds `starting: true`. `read` prints the last 100 lines of its screen (`-n` up to 1000).
+
+For a Claude Code quest on this machine, `status` also prints **Context**: how full the conversation is, as Claude last reported it. 100% is where Claude compacts, which can be well below the model's whole window. No line means unknown, not empty. With `--json` it is `context`, with `used_percent`, `window_tokens` and `reported_at_ms`.
 
 `send` pastes the text whole and presses Enter once the prompt box shows it. While a menu is up it refuses text: answer with `--choice`, preferably by label, since a number picks whatever holds that slot now. Exit `4` means the text was pasted but not submitted: never send it again; check with `read`, then `send --enter`. `send` refuses the quest it runs in, and any quest whose terminal a paired phone controls (see [Phone Access](/get-sidequest/docs/guides/phone-access/#who-has-control)).
 
 A message sent mid-turn usually waits until the agent reaches a pause. `--interrupt` stops a busy agent's turn first, with the agent's own stop key, waits for its prompt, then sends. It never sends a stop key to an idle agent or a menu. If the agent isn't idle within 10 seconds, it exits `1` and sends nothing. Claude Code, Codex, Copilot and OpenCode quests support it; Antigravity CLI and Shell or Terminal quests refuse it. `supervisor send` has no `--interrupt`.
+
+`wait` blocks until the quest reaches a state, so a script or agent needs no polling loop:
+
+| `--until` | Reached when |
+|-----------|--------------|
+| `idle` | The agent is at its prompt, and not only paused by a usage limit |
+| `waiting` | A menu or question hides its prompt box |
+| `complete` | The quest is completed |
+
+It names one state: an agent that stops at a menu isn't `idle`. `--timeout` takes `d`, `h`, `m` and `s`, and defaults to 30 minutes. Exit `5` means it timed out. Exit `6` means the quest can't get there by itself and the message says why: for example, it is in the backlog or was deleted, or, for `idle` and `waiting`, its agent exited. Antigravity CLI and Shell quests support only `--until complete`, since Sidequest can't read their screens. With Quest Retention disabled, `complete` counts a deleted quest too. `--json` adds `outcome`: `reached`, `timed_out` or `never`. A wait outlasts a restart of Sidequest, and refuses the quest it runs in.
+
+```bash
+sidequest quest wait 7c9e --until idle --timeout 10m && sidequest quest read 7c9e
+```
 
 `attention clear` clears the card's needs-attention flag; `attention set` raises it to hand the quest to a person.
 
@@ -128,7 +148,7 @@ sidequest quest unassign | hold | release [QUEST]
 sidequest quest reorder --supervisor S [QUEST ...]
 ```
 
-`assign` and `unassign` do what dragging on the supervisor board does. A held backlog quest stays in its supervisor's queue but is not pulled until released. `reorder` puts the named quests first, in order, and prints the queue; with no quests it only prints. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
+`assign` and `unassign` do what dragging on a supervisor's page does. A held backlog quest stays in its supervisor's queue but is not pulled until released. `reorder` puts the named quests first, in order, and prints the queue; with no quests it only prints. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
 #### Handoff
 
@@ -173,6 +193,26 @@ sidequest supervisor status | read [-n LINES] | send S ...
 
 A supervisor is created stopped. `--from` copies another's settings, prompts and reports-to, not its quests; other flags override the copy. A running one reads its agent, model, account, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. A Claude Code supervisor moved to another account starts a new conversation. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
+### Squires
+
+```
+sidequest squire list | show SQUIRE
+sidequest squire create NAME [settings]
+sidequest squire update SQUIRE [--name NAME] [settings]
+sidequest squire start | stop | wake | delete SQUIRE
+sidequest squire status | read [-n LINES] | send SQUIRE ...
+```
+
+| Setting | Notes |
+|---------|-------|
+| `--duties TEXT` / `--duties-file PATH` | What it does on each pass; `-` reads stdin |
+| `--check-in MINUTES` / `--no-check-in` | 5 minutes to 7 days. Default 30 |
+| `--on-attention`, `--on-finished`, `--on-sagas on\|off` | The events that wake it. Default on |
+| `--quests`, `--supervisors`, `--sagas off\|look\|ask\|act` | What it may do in each area. Default `ask`; `act` changes things [without asking you](/get-sidequest/docs/guides/squires/#what-it-can-do-without-asking) |
+| `--agent`, `--model`, `--account` / `--no-account` | As for supervisors. Change them while it is off |
+
+A squire is created off. `wake` starts a pass now. `status`, `read` and `send` work as they do for quests, but `send` has no `--interrupt`. `show` lists its open requests; you answer those in the Squires window, not here. See [Squires](/get-sidequest/docs/guides/squires/).
+
 ### Sagas
 
 ```
@@ -184,7 +224,7 @@ sidequest saga bind SAGA SLOT (VALUE | --clear)
 sidequest saga publish SAGA [--bump patch|minor|major]
 sidequest saga delete SAGA
 sidequest saga format
-sidequest saga run SAGA [--draft | --version V] [--input JSON | --input-file FILE]
+sidequest saga run SAGA [--draft | --version V] [--input JSON | --input-file FILE] [--project PROJECT ...]
 sidequest saga status RUN
 sidequest saga cancel RUN
 sidequest saga resume RUN
@@ -194,7 +234,7 @@ sidequest saga report [--run RUN --step STEP] (--result JSON | --result-file FIL
 
 Build a Saga here or in the window. `create` opens it on the same starter as **Start with a blank Saga** (a manual Start, one Quest step and an End) with one project slot, `project`, which `--project` fills. `show` lists its slots, steps and problems; `--definition` prints the draft as JSON. `edit` replaces the whole draft from a file (`-` reads stdin): start from `show --definition`, keep its `id`, and see `format` for each step kind's settings and ports. The draft is saved even with errors, and an open editor shows it at once; `edit` then exits `1`, listing each error with its step or edge. Warnings alone exit `0`, and a file that isn't a Saga definition saves nothing. `bind` fills a slot with a project (id, path or name), a supervisor or an account profile (id or name), whichever the slot holds. `publish` makes the next version (1.0.0 first; `--bump` defaults to `patch`) and refuses while the draft has errors or nothing changed. `delete` removes the Saga with its versions and run history.
 
-`run` starts the latest published version and answers at once with the run's id; the input is checked against the Saga's inputs first. `status` shows each step, its quest and the result. `cancel` leaves the run's quests as they are. `resume` continues a failed or canceled run from the step that stopped it; finished steps keep their results (see [Resuming a run](/get-sidequest/docs/guides/sagas/#resuming-a-run)). `trigger` shows what starts a Saga unattended (a schedule, or a GitHub event: an opened pull request or issue, a review request or a mention); `--enabled off` stops it, and `on` starts it again from now, passing over what came due while it was off. After three failed runs in a row it [turns itself off](/get-sidequest/docs/guides/sagas/#after-repeated-failures): `list` says `off after failed runs`, and `trigger` says why.
+`run` starts the latest published version and answers at once with the run's id; the input is checked against the Saga's inputs first. [Defaults](/get-sidequest/docs/guides/sagas/#inputs) are for the window's form, so pass every value the Saga needs. For a Saga that [asks for projects](/get-sidequest/docs/guides/sagas/#picking-projects-at-run), repeat `--project` to start one run in each; it exits `1` if any didn't start, and an unknown project starts nothing. `status` shows each step, its quest and the result. `cancel` leaves the run's quests as they are. `resume` continues a failed or canceled run from the step that stopped it; finished steps keep their results (see [Resuming a run](/get-sidequest/docs/guides/sagas/#resuming-a-run)). `trigger` shows what starts a Saga unattended (a schedule, or a GitHub event: an opened pull request or issue, a review request or a mention); `--enabled off` stops it, and `on` starts it again from now, passing over what came due while it was off. After three failed runs in a row it [turns itself off](/get-sidequest/docs/guides/sagas/#after-repeated-failures): `list` says `off after failed runs`, and `trigger` says why.
 
 `report` is for the agent of a quest that is a Saga step: its prompt ends with the exact command. A result that doesn't match the step's schema exits `1` with each violation, and the step keeps waiting for a corrected report.
 
@@ -223,7 +263,8 @@ sidequest workspace remove W [--dry-run] [--force]
 | `--setup-command` | Runs in each new worktree before the agent starts |
 | `--review-template`, `--launch-template`, `--sound`, `--run-on` | Also on `workspace set`, which its projects inherit. `--launch-template none` turns the workspace's off; `--run-on local` keeps the project on this machine |
 | `--supervisor`, `--account`, `--context` | Copied onto each new quest (`--account` only onto quests running that profile's agent) |
-| `--unset SETTING` | Repeatable: `setup-command`, `review-template`, `launch-template`, `sound`, `supervisor`, `account`, `context`, `run-on` |
+| `--complete-on-merge on\|off` | [Complete a Worktree quest when its pull request merges](/get-sidequest/docs/guides/github/#complete-quests-on-merge). Default off |
+| `--unset SETTING` | Repeatable: `setup-command`, `review-template`, `launch-template`, `sound`, `supervisor`, `account`, `context`, `run-on`, `complete-on-merge` |
 
 `remove` deletes every quest of the project as `quest delete` does; the directory, its journal and the quests' branches stay on disk. It refuses work that would be lost unless `--force`; `--dry-run` shows what would go.
 
@@ -276,7 +317,7 @@ sidequest account rename ACCOUNT NAME
 sidequest account default ACCOUNT | --clear AGENT
 ```
 
-`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `default` makes the profile its agent's default for new quests and supervisors, as **Default profiles** in Settings does; `--clear` leaves the agent on its main account, and `list` marks each default. Existing quests and supervisors keep their profile. `delete` removes the profile's directory, credentials and conversations; its quests, projects and supervisors fall back to the main account. It is refused while a running supervisor uses the profile.
+`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `default` makes the profile its agent's default for new quests, supervisors and squires, as **Default profiles** in Settings does; `--clear` leaves the agent on its main account, and `list` marks each default. Existing ones keep their profile. `delete` removes the profile's directory, credentials and conversations; its quests, projects, supervisors and squires fall back to the main account. It is refused while a running supervisor or squire uses the profile.
 
 ### Usage, routing rules and the Stop hook
 
@@ -313,7 +354,11 @@ A supervisor's session has `SIDEQUEST_SUPERVISOR_ID` set, and the app keeps ever
 
 - Quest verbs reach only its own quests; `quest list` lists only them, and a quest it creates (including with `handoff --new`) joins it unless `--no-supervisor`.
 - `supervisor list` shows it and the supervisors reporting to it; `status`, `read`, `send` and `nudge` reach only those. Creating, updating, starting, stopping and deleting supervisors is refused.
-- Read-only verbs still work (`project show`, `workspace list`, `journal list|read`, `settings list|get|export`, `remote list|show|check`, `account list|status|login`, `storage list`, `router show`, `hook status`). Changing projects, settings, remotes, accounts, journals, routing rules, the Stop hook, `storage reclaim`, `remote forget-machine` and every `saga` verb are refused.
+- Read-only verbs still work (`project show`, `workspace list`, `journal list|read`, `settings list|get|export`, `remote list|show|check`, `account list|status|login`, `storage list`, `router show`, `hook status`). Changing projects, settings, remotes, accounts, journals, routing rules, the Stop hook, `storage reclaim`, `remote forget-machine` and every `saga` and `squire` verb are refused.
+
+### Inside a squire's session
+
+A squire's session has `SIDEQUEST_SQUIRE_ID` set, and the app holds every command from it to [what you allow](/get-sidequest/docs/guides/squires/#what-it-may-do). A change that needs your approval exits `7`: it is held, not run, and Sidequest runs it if you approve. `sidequest squire tell TEXT` leaves you a message or question. Like a supervisor's limits, these guard against slips; they are not a sandbox.
 
 ### How agents use it
 
@@ -323,7 +368,7 @@ The `sidequest` skill (`~/.claude/skills/sidequest/SKILL.md`) covers every group
 - run `sidequest quest list` first and skip anything already open for the same PR or task, so a scheduled Saga does not pile up duplicates;
 - create one quest per unit of work, only for work it was asked to hand off -- never fan out on its own;
 - make `sidequest quest complete` the last step when closing its own quest, after committing and pushing;
-- answer menus with `send --choice` by label, trust exit codes over the screen, and never resend text that exited `4`;
+- answer menus with `send --choice` by label, trust exit codes over the screen, never resend text that exited `4`, and use `quest wait` rather than polling;
 - pass `--force` only when told work may be lost, and ask you before `remote forget-machine --force`;
 - use the CLI rather than SQL or `tmux send-keys`, so sessions, machines, journals and the window stay in step.
 

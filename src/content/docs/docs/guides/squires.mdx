@@ -1,0 +1,126 @@
+---
+title: Squires
+description: Run an always-on agent that looks after your whole board, and decide what it may do with and without asking you.
+---
+
+A **squire** is an always-on agent that looks after the board for you. You write its duties, choose what wakes it and choose what it may do. For example: "Each morning, tell me what finished overnight and what is stuck."
+
+A squire is not a [supervisor](/get-sidequest/docs/guides/supervisors/). A supervisor tends the quests you hand it and answers their prompts. A squire has no quests of its own: it sees every quest, supervisor and Saga you let it see, and does what its duties say.
+
+It runs on this machine, in its own tmux session, with your agent CLI and your plan. Sidequest wakes it only while the app is open and the machine is awake. Quitting Sidequest doesn't stop a pass under way; turning the squire off does.
+
+:::caution[A squire's access settings are not a sandbox]
+They cover its `sidequest` commands only. A squire runs with permission prompts off and a full shell, so whatever you set, it could edit files, run `gh` or use anything else your account can. Even for `sidequest` commands they guard against slips: a squire that tried could get around them, including what always asks. See [What it can do without asking](#what-it-can-do-without-asking).
+:::
+
+## Setting one up
+
+Click the **shield** in the bottom bar, after Supervisors, to open **Squires**.
+
+1. Click **New squire** and name it.
+2. Under **Settings**, write its **Duties** in your own words.
+3. Check **What it may do**. Every area starts on **Ask first**.
+4. Turn on its switch.
+
+You can have several; each has its own duties, settings and conversation. The **Session** tab shows its terminal, where you can type to it. **Wake now** starts a pass at once.
+
+| Setting | Default | Description |
+|---------|---------|-------------|
+| **Duties** | Empty | What it does on each pass, in your words |
+| **Wakes up** | Every 30 minutes, and on all three events | See [When it wakes](#when-it-wakes) |
+| **What it may do** | **Ask first** for quests, supervisors and Sagas | See [What it may do](#what-it-may-do) |
+| **Runs on** | Claude Code, its default model and account | Claude Code, Codex CLI, Copilot CLI or OpenCode. Turn the squire off to change these |
+| **Appearance** | Questkeeper | The same characters supervisors use |
+| **Delete squire** | | Removes its session, duties and requests. Quests it made stay |
+
+## When it wakes
+
+Sidequest wakes a squire for one pass over its duties; then it ends its turn. Each wake is a turn on your plan.
+
+| Wakes on | Default |
+|----------|---------|
+| Check-in | Every 30 minutes. The window offers 15 minutes to 24 hours, or **Never**; the CLI takes 5 minutes to 7 days |
+| A quest has waited 5 minutes for attention, and no running supervisor tends it | On |
+| A quest is completed | On |
+| A Saga run succeeds, fails or waits for a person | On |
+| You answer one of its requests | Always, unless you dismiss a message without a reply |
+
+Events wake it at most every 5 minutes, so a burst is one pass. After a machine sleeps through several check-ins, it owes one. A wake waits while the squire is working, or while text you typed sits unsent in its prompt.
+
+Sidequest restarts a session that ends, more slowly each time if it keeps ending within 10 minutes. When a squire is on but can't work, it is marked **Stuck** with the reason, such as a sign-in or menu it can't pass, or a usage limit. What it missed is in its next pass.
+
+## What it may do
+
+Set separately for **Quests**, **Supervisors** and **Sagas**:
+
+| Setting | Can look | Can change |
+|---------|----------|------------|
+| **Off** | No | No |
+| **Look only** | Yes | No |
+| **Ask first** (default) | Yes | Each change waits for your approval |
+| **On its own** | Yes | Yes, without asking, except [what loses work](#what-always-asks) |
+
+### What it can do without asking
+
+At **any** setting:
+
+- Use its shell: read and edit files, run `git` and `gh`, and reach the network, with no permission prompt. With [Chrome Browser Tools](/get-sidequest/docs/guides/settings/#claude-code) on, a Claude Code squire can also drive your browser.
+- Search journals and add entries, with `sidequest-journal`.
+
+At any setting but **Off**:
+
+- Read any quest's details and terminal, any supervisor's session, or any Saga and its runs.
+
+With **On its own**:
+
+- **Quests**: create, edit, start, restart, hand off, complete and restore them, move them to the backlog (which ends their session), assign, hold and reorder them in supervisors' queues, attach files, and set or clear their attention flags. It can also type into their agents and pick options in their menus, permission prompts included.
+- **Supervisors**: create, change, start, stop, nudge and message them.
+- **Sagas**: create, edit, publish and run them, choose the project, supervisor or account they use, cancel or resume runs, report a step's result, and turn triggers on or off.
+
+Two consequences to plan for:
+
+- **Completing a quest removes its worktree and attachments** when [Quest Retention](/get-sidequest/docs/guides/settings/#storage) ends, 2 hours later by default, uncommitted files included.
+- **What it starts or messages has its own access, not the squire's.** A quest's agent, a supervisor, or a Saga whose steps run commands can do things the squire is set not to. For example, a squire that may only look at quests can still ask a supervisor to complete one, if Supervisors is **On its own**.
+
+### What always asks
+
+Even with **On its own**, these wait for your approval:
+
+- Deleting a quest, supervisor or Saga
+- Removing an attachment or a worktree
+- Anything with `--force`
+- Completing a quest when Quest Retention is **Disabled (delete immediately)**
+
+### What Sidequest refuses
+
+At any setting, Sidequest refuses a squire's `sidequest` commands to change projects, workspaces, settings, accounts, remote machines, storage, routing rules, the Stop hook, existing journal entries or squires, itself included.
+
+## Answering its requests
+
+With **Ask first**, Sidequest holds the command instead of running it, notifies you and lists it under the squire's **Requests** tab. An orange dot on the shield means a request is waiting or a squire is stuck.
+
+- **Approve and run** runs the command shown, on the quest, supervisor or Saga it named when it asked. **Everything it sends** shows the full text. Some things are read only when it runs: a file to attach, a GitHub issue a new quest is made from, and a Saga draft it publishes or runs.
+- **Decline** drops it. You can add a note either way.
+- A squire can also leave a message or question here. **Send** a reply, or **Dismiss** it.
+
+The squire hears the outcome on its next pass. Picking an option in a menu can't wait for approval, since another question may be on screen by then, so with **Ask first** it asks you to answer that menu yourself.
+
+A squire can have 20 requests waiting. Answered ones are kept for 14 days. You answer in the Squires window, not from the CLI or the phone app.
+
+## From a terminal
+
+```bash
+sidequest squire create Pip --check-in 60 --duties 'Tell me what is stuck.'
+sidequest squire update Pip --quests act --sagas look
+sidequest squire start Pip
+sidequest squire send Pip 'Skip the docs repo this week.'
+```
+
+See the [CLI reference](/get-sidequest/docs/advanced/cli/#squires).
+
+## Tips
+
+- **Start with Ask first.** Its requests show you what it would do before you let it act alone.
+- **Give it only what its duties need.** A squire that reports needs **Look only**.
+- **Mind the plan.** A 15-minute check-in is up to 96 turns a day; set it to **Never** for a squire that only needs events.
+- **Say what to leave alone.** Duties are the only place to exclude a project; access isn't set per project.

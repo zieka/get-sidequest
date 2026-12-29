@@ -57,7 +57,7 @@ Deleting a Saga removes its versions and run history. Quests its runs started st
 - **Add step** (top left of the canvas) adds any step, or a supervisor.
 - Hover a card to see its actions and a **+** on each exit; **+** adds the next step, already wired. Drag from an exit to another card to wire it by hand.
 - Each card edits its everyday settings in place. Its actions include **Duplicate step** and **Advanced settings**, which opens the rest in the side panel.
-- With no step selected, the side panel shows **Saga settings**: **Description**, [**Quest group**](#quest-groups), **Outputs**, **Projects**, **Supervisors** and **Account profiles** (which supervisor or [profile](#account-profiles) fills each slot on this machine -- not part of the Saga itself) and **Versions**. Each project, supervisor or profile the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts.
+- With no step selected, the side panel shows **Saga settings**: **Description**, [**Quest group**](#quest-groups), **Outputs**, **Projects**, **Supervisors** and **Account profiles** (which supervisor or [profile](#account-profiles) fills each slot on this machine -- not part of the Saga itself) and **Versions**. Each project, supervisor or profile the Saga names is a **slot**: a placeholder the Saga declares and each install fills. A project slot must be filled before a run starts, unless **Run** [asks for its projects](#picking-projects-at-run).
 - The header shows **No issues** or **N issues** (click one to select its step), then **Runs**, **Export JSON**, **Publish** and **Run**. A Saga with errors can't be run or published.
 - A [chat](#chat-with-an-agent) under the graph changes the Saga as you ask.
 
@@ -142,7 +142,15 @@ The pick stays on this machine: an exported Saga carries an empty slot, which ru
 
 ### Inputs, outputs and references
 
-- **Inputs** (select the Start step): what a run is given -- string, integer, number, boolean or JSON fields. Steps read them as `{{input.name}}`.
+#### Inputs
+
+Select the Start step to declare what a run is given. Steps read an input as `{{input.name}}`.
+
+- **Type** -- string, integer, number, boolean, JSON, or **choice**: a fixed list, one per line, that **Run** shows as a menu.
+- **Default** -- what the form starts with. Clear it there and the input stays empty. Only forms fill defaults in: **Run**, **Run step** and the phone app. In a Run Saga step or with `sidequest saga run --input`, set required inputs yourself. A default doesn't let a scheduled Saga have required inputs, and an event fills only its own fields.
+
+#### Outputs and references
+
 - A Quest step's **Result** fields are read later as `{{nodes.<id>.output.<name>}}`; after an **error** exit, `{{nodes.<id>.error.message}}` says why.
 - **Outputs** (Saga settings): what a run gives back. Each End sets them.
 - Text fields that take references have an **Insert** menu listing what is available there.
@@ -243,12 +251,22 @@ Click **Run** in the list or in the editor. A Saga with inputs asks for them fir
 
 The run panel shows the run's status, what started it (its schedule, a pull request, a review request, a mention, an issue or another Saga), **Waiting on…**, the **Result** and a **History** of events. Select a step to see what it was **Given** and what it **Reported**, with **Open its quest** (or **Open its run** for a Run Saga step). **Preview** beside a value opens it over the graph as a readable document, markdown rendered; Esc closes it.
 
-- **Runs** in the editor header lists past runs.
+- **Runs** in the editor header lists past runs, each with its project when **Run** asked for one.
 - **Cancel run** stops the run; its quests stay as they are.
 - **Resume** continues a failed or canceled run. See [Resuming a run](#resuming-a-run).
 - **Back to editing** returns to the draft.
 - **Report by hand** is for an agent that finished without reporting: paste the result (**Report result**) or say why it couldn't be done (**Report as failed**).
 - If a step's agent session isn't running (after a reboot, say), the step keeps waiting. Open its quest to start the agent again.
+
+### Picking projects at Run
+
+To run one Saga in several projects at once, select the Start step and set **Projects to pick at Run** to **Ask for** one of its project slots. A Saga can ask for one slot, and a step must run in it.
+
+**Run** then lists your projects, with the slot's own already checked. **Start N runs** starts one run in each checked project, all with the same version and inputs. The slot itself doesn't change, and may be empty. If some can't start, the others still do; the form says which failed and why, and keeps those checked so you can try again.
+
+Only **Run** asks. Schedules, Run Saga steps, **Run step**, the phone app and `sidequest saga run` without `--project` use the project in the slot, so fill it for those. An event uses the project it happened in when the Start watches that slot.
+
+Sidequest versions before 0.96 reject a Saga that asks for projects.
 
 ### Resuming a run
 
@@ -298,6 +316,7 @@ Run one:
 ```bash
 sidequest saga list                                # each Saga, what starts it, and whether that is off
 sidequest saga run 'Code review' --input '{"pullRequest": 12}'
+sidequest saga run 'Code review' --project api --project web   # one run in each, for a Saga that asks for projects
 sidequest saga status 3f2a9c1e                     # a run, its steps and their quests
 sidequest saga cancel 3f2a9c1e
 sidequest saga resume 3f2a9c1e                     # a failed or canceled run, from where it stopped

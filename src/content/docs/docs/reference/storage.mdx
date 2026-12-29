@@ -7,14 +7,14 @@ Everything Sidequest stores lives on your machine, except the checkout and attac
 
 ## The database
 
-Quests, projects, workspaces, supervisors, Sagas and their runs, remote machines, settings and profiles live in a SQLite database:
+Quests, projects, workspaces, supervisors, squires and their requests, Sagas and their runs, remote machines, settings and profiles live in a SQLite database:
 
 | Platform | Path |
 |----------|------|
 | macOS | `~/Library/Application Support/com.sidequest.app/sidequest.db` |
 | Linux | `~/.config/com.sidequest.app/sidequest.db` |
 
-Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced/cli/), so they don't need `sqlite3`.
+Supervisors and squires act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced/cli/), so they don't need `sqlite3`.
 
 ## `~/.sidequest/`
 
@@ -38,6 +38,8 @@ Supervisors act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced
 | `bin/` | `sidequest` and `sidequest-journal` CLIs | Refreshed every launch |
 | `skills/sidequest-supervisor.md` | Supervisor standing instructions | Rewritten every launch |
 | `supervisor-state/<supervisor-id>/` | A supervisor's `notes.md` (what it handled and learned) and any message it failed to deliver to a quest twice | You |
+| `skills/sidequest-squire.md` | Squire standing instructions | Rewritten when a squire starts |
+| `squire-state/<squire-id>/` | A squire's `notes.md` | You |
 | `router-rules.md` | Your edited routing rules (absent until you save edits) | **Reset to default** |
 | `extensions/` | Third-party extensions | You |
 | `sounds/` | Imported notification sounds | Settings > Notifications |
@@ -51,7 +53,7 @@ Sidequest also writes two Claude Code skills to `~/.claude/skills/sidequest/` an
 
 ## tmux sessions
 
-Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, `sq-supervisor-<supervisor-id>`, `sq-council-<quest-id>`, `sq-saga-<saga-id>` (a [Saga chat](/get-sidequest/docs/guides/sagas/#chat-with-an-agent)) and `sq-profile-login-<profile-id>`. They outlive the app; **Settings > Storage > Orphaned Tmux Sessions** lists any that no longer belong to a quest, supervisor or Saga. See [Tmux Configuration](/get-sidequest/docs/advanced/tmux/).
+Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, `sq-supervisor-<supervisor-id>`, `sq-squire-<squire-id>`, `sq-council-<quest-id>`, `sq-saga-<saga-id>` (a [Saga chat](/get-sidequest/docs/guides/sagas/#chat-with-an-agent)) and `sq-profile-login-<profile-id>`. They outlive the app; **Settings > Storage > Orphaned Tmux Sessions** lists any that no longer belong to a quest, supervisor, squire or Saga. See [Tmux Configuration](/get-sidequest/docs/advanced/tmux/).
 
 ## What runs on a schedule
 
@@ -60,6 +62,8 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 | Saga triggers (schedules, pull requests, issues) | Every minute |
 | Saga run sweep | At launch, then every 15 seconds |
 | Supervisor heartbeat (Codex, Copilot, OpenCode) | After a supervisor sits idle for a minute |
+| Squires (restart, wake) | Every 15 seconds; see [when one wakes](/get-sidequest/docs/guides/squires/#when-it-wakes) |
+| [Complete on merge](/get-sidequest/docs/guides/github/#complete-quests-on-merge), for projects with it on | Every 3 minutes |
 | Remote transcript copy | Every 15 seconds per remote quest |
 | Journal sweep (Chronicler) and journal retention | At launch, then every 5 minutes |
 | Completed-quest pruning | Every 5 minutes |
@@ -72,5 +76,5 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 ## Backing up and moving machines
 
 - **Export Settings** (bottom of the Settings sidebar) captures preferences but not quests.
-- Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
+- Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors, squires and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
 - Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude`, `~/.sidequest/codex-profiles/` like `~/.codex`, and `~/.sidequest/antigravity-profiles/` likewise: an Antigravity profile keeps its sign-in in a file there, not in the system keychain.

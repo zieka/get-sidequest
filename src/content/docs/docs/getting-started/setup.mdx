@@ -116,7 +116,7 @@ On every launch Sidequest refreshes a few files of its own:
 
 - `~/.sidequest/bin/sidequest` and `~/.sidequest/bin/sidequest-journal` -- command-line tools that agents (and you) can use. See [Sidequest CLI](/get-sidequest/docs/advanced/cli/).
 - `~/.claude/skills/sidequest/SKILL.md` and `~/.claude/skills/sidequest-journal/SKILL.md` -- Claude Code skills that teach the agent how to use those tools. They are rewritten at every launch, so edit the extended prompts instead of these files.
-- `~/.sidequest/skills/sidequest-supervisor.md` -- the supervisor's standing instructions.
+- `~/.sidequest/skills/sidequest-supervisor.md` -- the supervisor's standing instructions. A squire's, `sidequest-squire.md`, are written there when one starts.
 - A Claude Code **Stop hook** (once you enable notifications in **Settings > Notifications**) so Sidequest knows when a session is waiting for you.
 
 Each Claude Code quest on this machine also starts with a statusline, `~/.sidequest/hooks/statusline.sh`, that records Claude's `/usage` counter for [Live Stats](/get-sidequest/docs/guides/usage-dashboard/#live-stats) and then runs your own statusline.

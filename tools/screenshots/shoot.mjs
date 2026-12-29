@@ -27,7 +27,7 @@ const page = await connect()
 await page.evaluate(`(() => {
   window.__sqResize && window.__sqResize(${width}, ${height}); return 1 })()`)
 await page.goto(
-  `http://localhost:1437/tools/ui-harness/site-app.html?${query}`,
+  `http://localhost:${process.env.HARNESS_PORT ?? 1437}/tools/ui-harness/site-app.html?${query}`,
   'document.body.innerText.length',
 )
 await sleep(wait)

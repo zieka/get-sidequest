@@ -196,7 +196,8 @@ const shim = installSiteShim(
       extended_prompt_enabled: !!s.extended_prompt_enabled,
       close_quest_enabled: !!s.close_quest_enabled,
     })),
-    list_running_supervisor_sessions: ['s-platform'],
+    list_running_supervisor_sessions: SUPERVISORS.filter((s) => s.enabled).map((s) => s.id),
+    squire_board: { squires: [], running: [], requests: [] },
     check_supervisor_session: true,
     check_dependency: ({ name }: Record<string, unknown>) => ({
       name,
@@ -245,10 +246,11 @@ const shim = installSiteShim(
       }))
     },
     get_antigravity_account_limits: [],
-    get_agent_limits: () => {
+    get_codex_account_limits: () => {
       const now = Date.now()
       return [{
-        agent_id: 'codex-cli',
+        email: null,
+        account_dirs: [],
         reported_at_ms: now,
         limits: [{ window: 'seven_day', used_percent: 36, resets_at_ms: now + 3.4 * 86_400_000 }],
       }]
