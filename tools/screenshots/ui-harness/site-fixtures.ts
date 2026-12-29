@@ -36,6 +36,7 @@ const projectRow = (
   default_profile_id: null,
   default_context_projects: null,
   journal_path: null,
+  complete_on_merge: 0,
   starred: 0,
   ...extra,
 })
@@ -127,6 +128,8 @@ const questRow = (s: QuestSpec, i: number) => {
     remote_dir: null,
     remote_state: null,
     remote_message: null,
+    supervisor_hold: 0,
+    model_refused: 0,
   }
 }
 
@@ -271,8 +274,9 @@ const SPECS: QuestSpec[] = [
     quietFor: 6 * MIN,
     needs_attention: true,
     branch: 'feat/offline-queue',
+    supervisor_id: 's-mobile',
   },
-  { id: 'q-mob-2', project_id: 'p-mobile', title: 'Crash on rotate in the scanner screen' },
+  { id: 'q-mob-2', project_id: 'p-mobile', title: 'Crash on rotate in the scanner screen', supervisor_id: 's-mobile' },
   // infra
   { id: 'q-infra-1', project_id: 'p-infra', title: 'Terraform module for the new staging VPC' },
   // sidequest
@@ -299,7 +303,7 @@ const SPECS: QuestSpec[] = [
     branch: 'docs/v0.74-refresh',
   },
   // dotfiles
-  { id: 'q-dot-1', project_id: 'p-dot', title: 'Port tmux config to the new status line' },
+  { id: 'q-dot-1', project_id: 'p-dot', title: 'Port tmux config to the new status line', supervisor_id: 's-nightly' },
   // recipe-bot
   {
     id: 'q-bot-1',
@@ -324,44 +328,59 @@ const SPECS: QuestSpec[] = [
 
 export const QUESTS = SPECS.map(questRow)
 
+const supervisorRow = (
+  id: string,
+  name: string,
+  appearance: string,
+  extra: Record<string, unknown> = {},
+) => ({
+  id,
+  name,
+  appearance,
+  enabled: 0,
+  auto_answer_enabled: 1,
+  auto_start_enabled: 1,
+  pull_backlog_enabled: 1,
+  active_quest_ceiling: 1,
+  extended_prompt_enabled: 0,
+  extended_prompt: '',
+  close_quest_enabled: 0,
+  close_quest_prompt: '',
+  supervisor_id: null,
+  agent_id: 'claude-code',
+  model: 'auto',
+  profile_id: null,
+  created_at: NOW - 20 * DAY,
+  updated_at: NOW - DAY,
+  ...extra,
+})
+
 export const SUPERVISORS = [
-  {
-    id: 's-platform',
-    name: 'Platform',
-    appearance: 'questkeeper',
+  supervisorRow('s-platform', 'Platform', 'questkeeper', {
     enabled: 1,
-    auto_answer_enabled: 1,
-    auto_start_enabled: 1,
-    pull_backlog_enabled: 1,
     active_quest_ceiling: 3,
-    extended_prompt_enabled: 0,
-    extended_prompt: '',
     close_quest_enabled: 1,
     close_quest_prompt:
       'A PR exists for the branch, CI is green, and the PR description summarizes the change.',
-    supervisor_id: null,
-    model: 'auto',
-    created_at: NOW - 20 * DAY,
-    updated_at: NOW - DAY,
-  },
-  {
-    id: 's-nightly',
-    name: 'Nightly chores',
-    appearance: 'astral-owl',
-    enabled: 0,
-    auto_answer_enabled: 1,
-    auto_start_enabled: 1,
-    pull_backlog_enabled: 1,
-    active_quest_ceiling: 1,
-    extended_prompt_enabled: 0,
-    extended_prompt: '',
-    close_quest_enabled: 0,
-    close_quest_prompt: '',
+  }),
+  supervisorRow('s-mobile', 'Mobile', 'rain-frog', {
+    enabled: 1,
+    active_quest_ceiling: 2,
+    supervisor_id: 's-platform',
+    created_at: NOW - 15 * DAY,
+  }),
+  supervisorRow('s-nightly', 'Nightly chores', 'astral-owl', {
     supervisor_id: 's-platform',
     model: 'sonnet',
     created_at: NOW - 10 * DAY,
-    updated_at: NOW - DAY,
-  },
+  }),
+  supervisorRow('s-docs', 'Docs desk', 'rose-moth', {
+    created_at: NOW - 6 * DAY,
+  }),
+  supervisorRow('s-release', 'Release train', 'jade-dragon', {
+    close_quest_enabled: 1,
+    created_at: NOW - 4 * DAY,
+  }),
 ]
 
 /** Sessions the app believes are alive, one per active quest. */

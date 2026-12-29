@@ -121,6 +121,7 @@ Right-click a project and choose **Project Settings...** to set per-project beha
 | **Setup Command** | Runs in a freshly created worktree before the agent starts, e.g. `cp ~/myapp/.env.local .env.local`. Runs via your login shell; a failure is reported in a toast and the quest continues |
 | **Launch Template** | A command this project's agents start through. Blank uses the workspace's; `none` starts them directly. See [Launch Template](/get-sidequest/docs/guides/settings/#launch-template) |
 | **Review Template** | The prompt used by Review quests. `{pr_number}` is replaced with the PR number. Blank uses the workspace's template, else `/review {pr_number}` |
+| **Complete quests when their pull request merges** | Off by default; git repository projects only. See [Complete quests on merge](/get-sidequest/docs/guides/github/#complete-quests-on-merge) |
 
 The journal directory is set from the Journals section of the quest log instead (see [Journals](/get-sidequest/docs/guides/journals/)).
 

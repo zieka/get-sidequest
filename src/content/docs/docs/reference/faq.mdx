@@ -99,7 +99,7 @@ The git branch itself is not deleted. If you want to remove it, do so manually w
 
 ### Can I reorder quests in the backlog?
 
-Yes. Drag quests within the backlog to set their order. A supervisor pulls from its own **Up next** queue on the Supervisors board, which you order the same way.
+Yes. Drag quests within the backlog to set their order. A supervisor pulls from its own **Up next** queue, which you order the same way on its page.
 
 ### Why did my quest stop with "Token budget reached"?
 
@@ -117,7 +117,7 @@ A supervisor is a long-lived, unattended session: nobody is there to approve its
 
 ### I don't see a supervisor toggle on my project
 
-Supervisors moved to their own board in 0.65. Click the robot in the bottom toolbar, create a supervisor, and drag quests (or whole projects) onto it. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
+Supervisors moved to their own screen in 0.65. Click the robot in the bottom toolbar and create a supervisor, then right-click a quest and pick it under **Add to Supervisor**. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
 ### Can I run multiple supervisors?
 
@@ -128,14 +128,24 @@ Yes, as many as you like, each watching its own group of quests from any project
 Common causes:
 
 - **No work left.** A supervisor stops itself once all of its quests are completed or unassigned, unless it is wired into a Saga whose trigger is on or is the parent of another supervisor.
-- **Claude API error.** If the session hits a persistent API error, it may exit. Click the speech bubble on its sheet to read its terminal.
+- **Claude API error.** If the session hits a persistent API error, it may exit. Start it again and read its conversation on its page.
 - **tmux killed externally.** If the `sq-supervisor-<id>` session is killed from the command line, the supervisor stops.
 
-To restart: click **Start** on the sheet, or turn on **Auto-start when work is waiting** so it starts whenever it has quests.
+To restart: click **Start** on the Supervisors screen, or turn on **Auto-start when work is waiting** so it starts whenever it has quests.
 
 ### The supervisor keeps starting on its own
 
 **Auto-start when work is waiting** is on. Clicking **Stop** keeps it stopped until its work count drops to zero and new work arrives; turn the option off to stop it for good.
+
+## Squires
+
+### What's the difference between a squire and a supervisor?
+
+A supervisor tends the quests you hand it: it answers their prompts and pulls the next one from its queue. A [squire](/get-sidequest/docs/guides/squires/) has no quests of its own; it wakes on a timer or an event and does the duties you wrote for the whole board.
+
+### Is a squire sandboxed?
+
+No. **What it may do** covers its `sidequest` commands. Its shell runs with permission prompts off, so it could edit files or run `gh` whatever you set, and a squire that tried could get around the limits on its commands. See [What it can do without asking](/get-sidequest/docs/guides/squires/#what-it-can-do-without-asking).
 
 ## Journals
 

@@ -88,11 +88,11 @@ Only Claude Code takes a system prompt, so for the other agents the message chan
 - It starts with `Your standing instructions are in ~/.sidequest/skills/sidequest-supervisor.md. Read all of it now with your shell…`.
 - A `## Between Passes` section before the last line tells the agent not to sleep between passes but to end its turn and wait for Sidequest's `Run one pass of your supervision loop now, then end your turn.`
 
-Because the prompt is assembled at start, these rules are locked while the supervisor runs -- stop it, edit, start again. **Reports to**, **Auto-start** and the name can change at any time.
+Because the prompt is assembled at start, these rules are locked while the supervisor runs -- stop it, edit, start again. **Reports to**, **Auto-start**, the appearance and the name can change at any time.
 
 ## What the standing instructions teach
 
-The bundled instructions (`sidequest-supervisor.md`, about 320 lines) tell the supervisor:
+The bundled instructions (`sidequest-supervisor.md`, about 330 lines) tell the supervisor:
 
 - **Its scope.** It supervises one quest group, identified by `supervisor_id`. Child supervisors' quest counts may be read, but never their quests.
 - **Its tools.** Every read and write goes through the `sidequest` CLI, never `sqlite3` or `tmux`:
@@ -109,6 +109,8 @@ The bundled instructions (`sidequest-supervisor.md`, about 320 lines) tell the s
 
   From a supervisor's session the CLI acts for its group only: other quests are refused as if they didn't exist, `supervisor list` shows only it and its children, and creating, changing, starting, stopping or deleting supervisors, and every `sidequest saga` verb, is refused. This guards against slips; it is not a sandbox. See the [CLI reference](/get-sidequest/docs/advanced/cli/) for the verbs themselves.
 - **The auto-answer workflow.** Check each active quest; when the agent is waiting, pick the recommended option, confirm routine actions, make small design decisions, then wait ~10 seconds and handle any follow-up prompt before moving on. It trusts `send`'s exit code to know whether a message arrived; after a second failed delivery it writes the message to `~/.sidequest/supervisor-state/<supervisor-id>/msg-<quest-id>.md` and sends a one-line pointer to it.
+- **When a quest's context is nearly full.** At 90% or more, it lets the turn end, then hands the quest off or leaves it to compact.
+- **Refusals.** When a model's [safeguards stop a quest](/get-sidequest/docs/guides/agents-and-models/#when-a-models-safeguards-stop-a-quest), it reports it and leaves the rest to you: it doesn't switch the model or reword the prompt.
 - **Escalation rules.** Flag the quest (`sidequest quest attention set`) and log the reason for destructive git operations, merges to the main branch, worktree deletion, anything involving secrets, external side effects, or notable cost.
 - **The main loop.** Print a status table (`| Quest | Summary | Last Action |`) each pass, then wait (see [Agents](#agents)).
 - **Close quest capability** and **extended instructions**, which come from your rules.

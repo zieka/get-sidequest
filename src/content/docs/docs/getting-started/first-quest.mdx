@@ -88,7 +88,9 @@ Sidequest also flags a local Claude Code quest as **Needs attention** on its own
 
 The same goes for a quest whose login expired or was revoked (Claude asks you to run `/login`). Its reason starts **Signed out**, and Sidequest opens a **Log in** dialog for the quest's account; with several signed-out accounts, the dialogs open one after another. Sign in there, click **Done**, then resend your message in the quest, or run `/login` in it if it asks again. A sign-out already on screen when Sidequest starts isn't flagged.
 
-On the right you may see the supervisor's icon (supervised -- click it to open the supervisor's chat, or the supervisor board if it is stopped), a route (a step of a [Saga](/get-sidequest/docs/guides/sagas/) -- click it to open the run), a clock (spawned by a recurring quest from before Sagas), a server (runs on a remote machine), the type glyph (branch for Current Branch, eye for Review), GitHub issue and PR badges ([with marks](/get-sidequest/docs/guides/github/#badges-on-quest-cards) for a blocked issue, CI checks and reviews), and `+added −removed` line counts for Worktree quests. Hide any of these except the clock, or the age, state or context gauge, in [Settings > Appearance > Quest Cards](/get-sidequest/docs/guides/settings/#quest-cards). Hover a card to read its full prompt; double-click the title to rename it.
+When a model's safeguards stop a local Claude Code quest, its card says **Stopped by the model's safeguards** and offers **Continue on another model**. See [When a model's safeguards stop a quest](/get-sidequest/docs/guides/agents-and-models/#when-a-models-safeguards-stop-a-quest).
+
+On the right you may see the supervisor's icon (supervised -- click it to open the supervisor's chat, or its page if it is stopped), a route (a step of a [Saga](/get-sidequest/docs/guides/sagas/) -- click it to open the run), a clock (spawned by a recurring quest from before Sagas), a server (runs on a remote machine), the type glyph (branch for Current Branch, eye for Review), GitHub issue and PR badges ([with marks](/get-sidequest/docs/guides/github/#badges-on-quest-cards) for a blocked issue, CI checks and reviews), and `+added −removed` line counts for Worktree quests. Hide any of these except the clock, or the age, state or context gauge, in [Settings > Appearance > Quest Cards](/get-sidequest/docs/guides/settings/#quest-cards). Hover a card to read its full prompt; double-click the title to rename it.
 
 ### Working With the Terminal
 
@@ -99,6 +101,7 @@ Click an active quest to show its terminal in the main panel. This is a real ter
 - Type to interact: answer questions, approve actions, give new instructions
 - Click file paths to open them in your editor (Markdown files open in a preview), and URLs to open them in the browser
 - Drag files onto the terminal to paste their paths
+- Select text, right-click it and choose **New quest from selection** to open Create Quest with that text as the prompt. It joins the terminal's project, in Backlog. The command palette offers the same while text is selected
 
 The header above the terminal shows the workspace, project and quest, the branch with a copy button, and -- if the session died -- a **Restart Session** button.
 
@@ -124,6 +127,8 @@ Right-click a card (or click its **⋯** button) for: **Copy Quest Prompt**, **O
 When the agent finishes or you're done with a task, choose **Complete Quest**. Sidequest interrupts the agent, ends the session and moves the quest to **Recently Completed** at the bottom of the quest log. The worktree and branch are kept for the **Quest Retention** window (Settings > Storage, default 2 hours) so you can **Restore** the quest; after that they are cleaned up. The [Chronicler](/get-sidequest/docs/guides/journals/) writes a journal entry for completed Claude Code quests within a few minutes.
 
 If you set Quest Retention to **Disabled**, completing a quest deletes it and its worktree immediately, and the confirmation cannot be skipped. The branch and its commits stay in your repository.
+
+A project can also [complete its Worktree quests when their pull request merges](/get-sidequest/docs/guides/github/#complete-quests-on-merge).
 
 You can also move an active quest back to **Backlog**. The session ends without a journal entry, and Sidequest asks whether to keep the worktree and branch for later or remove them. See [Moving quests between sections](/get-sidequest/docs/guides/quest-types/#moving-quests-between-sections).
 
