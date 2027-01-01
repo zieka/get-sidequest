@@ -79,7 +79,7 @@ The agent new quests use unless you pick another one in the Create Quest dialog:
 
 ### Agent Profiles
 
-Separate Claude Code, Codex and Antigravity CLI accounts, each with its own directory. Pick the agent, type a **Profile name** and click **Add profile** to log in through an embedded terminal. Each row shows the agent and the account's email and plan (a Codex profile shows **ChatGPT** or **Signed in**) with **Log in** / **Switch account**, **Refresh** and **Delete**. Click the pencil beside a name to rename the profile. Below the list, **Default profiles** picks the profile each agent's new quests, supervisors and squires start on. See [Account profiles](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
+Separate Claude Code, Codex and Antigravity CLI accounts, each with its own directory. Pick the agent, type a **Profile name** and click **Add profile** to log in through an embedded terminal. Each row shows the agent and the account's email and plan (a Codex profile shows **ChatGPT** or **Signed in**) with **Log in** / **Switch account**, **Refresh** and **Delete**. Click the pencil beside a name to rename the profile. Below the list, **Default profiles** picks, for each agent, the profile a new quest, supervisor or squire starts on. See [Account profiles](/get-sidequest/docs/guides/agents-and-models/#account-profiles).
 
 ### Claude Code
 
@@ -90,7 +90,7 @@ Separate Claude Code, Codex and Antigravity CLI accounts, each with its own dire
 | **Auto Mode** | Enable | Use `--permission-mode auto` (classifier-verified auto-approval). Disable to fall back to `--dangerously-skip-permissions` |
 | **Bypass Permissions in Home** | Disable | Only shown when Auto Mode is on. Launch Home quests with `--dangerously-skip-permissions`, since auto mode escalates constantly outside a repository. Grants unrestricted access to your home directory |
 | **Effort Level** | Extra High | Reasoning effort for new Claude Code sessions: Low, Medium, High, Extra High or Max. Quests and the smart router can override it |
-| **Background Compaction** | Claude default | Build Claude's compaction summaries in the background while it works, so a long chat doesn't stop to wait for one. For Claude Code quests, supervisors and squires, and only with Claude's auto-compact on. Background summaries can use extra usage. **Claude default** leaves the choice to Claude; a value in your own Claude settings files or managed settings wins over **Enable** and **Disable** |
+| **Background Compaction** | Claude default | Build Claude's compaction summaries in the background while it works, so a long chat doesn't stop to wait for one. For Claude Code quests, supervisors and your squire, and only with Claude's auto-compact on. Background summaries can use extra usage. **Claude default** leaves the choice to Claude; a value in your own Claude settings files or managed settings wins over **Enable** and **Disable** |
 
 ### Codex CLI
 
@@ -198,7 +198,7 @@ Only one extension panel can be open at a time; their order sets the **Cmd+5**, 
 | **Quest Retention** | 2 hours | How long completed quests and their worktrees are kept before cleanup: 1, 2, 4, 8 or 24 hours, or **Disabled (delete immediately)**. Completed quests can be restored during this window |
 | **Confirm before completing** | On | Show the confirmation dialog when completing a quest. The dialog's **Don't ask me again** box turns this off. Always on when retention is disabled |
 | **Journal Retention** | Off (audit by hand) | Archive or delete journals older than 30, 90, 180 or 365 days. Each option shows how many entries it would affect now |
-| **Journal Retention Action** | Archive | Archive moves an entry into its folder's `archive/` subfolder; Delete removes the file. Folders you committed journals into are never touched |
+| **Journal Retention Action** | Archive | Archive moves an entry into its folder's `archive/` subfolder; Delete removes the file. The entry's older versions go too. Folders you committed journals into are never touched |
 | **Review old journals** | | Opens the keep-or-kill review. See [Journals](/get-sidequest/docs/guides/journals/#retention) |
 
 ### Worktree Storage

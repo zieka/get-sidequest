@@ -137,11 +137,15 @@ To restart: click **Start** on the Supervisors screen, or turn on **Auto-start w
 
 **Auto-start when work is waiting** is on. Clicking **Stop** keeps it stopped until its work count drops to zero and new work arrives; turn the option off to stop it for good.
 
-## Squires
+## Squire
 
 ### What's the difference between a squire and a supervisor?
 
-A supervisor tends the quests you hand it: it answers their prompts and pulls the next one from its queue. A [squire](/get-sidequest/docs/guides/squires/) has no quests of its own; it wakes on a timer or an event and does the duties you wrote for the whole board.
+A supervisor tends the quests you hand it: it answers their prompts and pulls the next one from its queue. A [squire](/get-sidequest/docs/guides/squires/) has no quests of its own; it wakes on a timer or an event, does the duties you wrote for the whole board and works toward your goals. You have one squire, and as many supervisors as you like.
+
+### Where did my other squires go?
+
+Since 0.98 there is one. The others are turned off and kept, under **Settings > Earlier squires** in the Squire window. See [If you had several](/get-sidequest/docs/guides/squires/#if-you-had-several).
 
 ### Is a squire sandboxed?
 
@@ -156,6 +160,10 @@ The Chronicler skips quests that opted out (**Skip Auto-Journal**), quests on ag
 ### How do agents find journals?
 
 Each new quest is shown up to three entries matched to its title, and can search the rest with `sidequest-journal search`. See [Journals](/get-sidequest/docs/guides/journals/) and [Sidequest CLI](/get-sidequest/docs/advanced/cli/).
+
+### An entry is wrong. How do I keep agents from using it?
+
+Click the owl in the bottom bar, open the entry and choose **Correct** to write what is true now, or archive or delete it from its **⋯** menu (your [retention action](/get-sidequest/docs/guides/journals/#retention) decides which). Agents can do the same, or mark it in doubt. See [When an entry stops being true](/get-sidequest/docs/guides/journals/#when-an-entry-stops-being-true).
 
 ## Troubleshooting
 

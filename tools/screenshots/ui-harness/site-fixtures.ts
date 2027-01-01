@@ -491,6 +491,9 @@ export const QUEST_ISSUES = [
   { quest_id: 'q-flaky', issue_number: 191, project_id: 'p-api' },
 ]
 
+// NOTE: 'sv' is YYYY-MM-DD in local time; toISOString() is UTC and can shift "Today".
+const localDate = (ms: number) => new Date(ms).toLocaleDateString('sv')
+
 export const JOURNAL_ENTRIES = [
   ['Orders rate limits must be per API key, not per IP', 'auto', 2 * HOUR],
   ['Postgres driver v9 drops implicit UTC; set timezone on the pool', 'agent', DAY],
@@ -517,7 +520,7 @@ export const JOURNAL_HITS = JOURNAL_ENTRIES.map((e, i) => ({
   ][i],
   snippet: '',
   project: ['api-gateway', 'api-gateway', 'api-gateway', 'api-gateway', 'api-gateway'][i],
-  date: new Date(e.created_at * 1000).toISOString().slice(0, 10),
+  date: localDate(e.created_at * 1000),
   tags: [
     ['rate-limit', 'orders', 'api-keys'],
     ['postgres', 'timezone', 'driver'],
@@ -532,6 +535,56 @@ export const JOURNAL_HITS = JOURNAL_ENTRIES.map((e, i) => ({
   matched_terms: [],
   title_match: false,
 }))
+
+type TrailRow = [project: string, ago: number, title: string, extra?: Record<string, unknown>]
+const daysAgo = (n: number) => localDate(NOW - n * DAY)
+const fromHit = (i: number, extra = {}): TrailRow => {
+  const { project, title, source, summary, tags } = JOURNAL_HITS[i]
+  return [project, i, String(title), { source, summary, tags, ...extra }]
+}
+
+const WRITTEN: TrailRow[] = [
+  fromHit(0, { supersedes: 'jn_LIMITS1' }),
+  ['web-dashboard', 0, 'The cart badge reads stale counts until the query cache settles'],
+  fromHit(1),
+  ['infra', 1, 'Staging certificates renew only when port 80 is open', {
+    standing: 'doubted',
+    doubt: { date: daysAgo(0), reason: 'Renewal moved to DNS checks.' },
+  }],
+  ['web-dashboard', 2, 'Checkout totals round per line, not per cart', { reviewed: daysAgo(1) }],
+  fromHit(2),
+  fromHit(3),
+  ['mobile-app', 4, 'Push tokens rotate after a restore from backup'],
+  ['api-gateway', 9, 'Orders rate limits belong on the gateway, keyed by IP', { id: 'jn_LIMITS1', standing: 'replaced' }],
+]
+const FILLER: [project: string, count: number][] = [['api-gateway', 64], ['web-dashboard', 41], ['infra', 23], ['mobile-app', 12], ['recipe-bot', 7]]
+
+export const JOURNAL_TRAIL = [
+  ...WRITTEN,
+  ...FILLER.flatMap(([project, count], p) =>
+    Array.from({ length: count }, (_, i): TrailRow => [project, 4 + ((i * 7 + p * 5 + ((i * i) % 5)) % 30), `Note ${i + 1} on ${project}`]),
+  ),
+]
+  .map(([project, ago, title, extra], i) => ({
+    id: `jn_T${i}`,
+    path: `${HOME}/.sidequest/journal/${project}/entry-${i}.md`,
+    project,
+    title,
+    summary: '',
+    date: daysAgo(ago),
+    source: 'auto',
+    tags: [] as string[],
+    reviewed: null,
+    expires: null,
+    supersedes: null,
+    doubt: null,
+    standing: 'current',
+    editable: true,
+    older: 0,
+    modified: NOW - ago * DAY - i,
+    ...extra,
+  }))
+  .sort((a, b) => b.modified - a.modified)
 
 export const ANALYSES: Record<string, { languages: string[]; frameworks: string[] }> = {
   'p-api': { languages: ['TypeScript'], frameworks: ['Fastify'] },

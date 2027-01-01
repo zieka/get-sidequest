@@ -5,7 +5,7 @@ description: Learn how to use Sidequest to run and supervise parallel coding-age
 
 Welcome to the Sidequest documentation. Sidequest runs coding agents -- Claude Code, Antigravity CLI, Codex CLI, Copilot CLI and OpenCode -- as **quests** on a per-project board, isolates each one in its own git worktree, and lets a **supervisor** agent keep the board moving while you are away.
 
-This documentation describes Sidequest **0.97**.
+This documentation describes Sidequest **0.98**.
 
 ## Quick Links
 
@@ -14,15 +14,23 @@ This documentation describes Sidequest **0.97**.
 - [Quest Types](/get-sidequest/docs/guides/quest-types/) -- Worktree, Current Branch and Review quests
 - [Agents and Models](/get-sidequest/docs/guides/agents-and-models/) -- Pick an agent, a model and an effort level, or let the smart router choose
 - [Supervisors](/get-sidequest/docs/guides/supervisors/) -- Group quests under an agent that answers prompts and pulls work from a queue
-- [Squires](/get-sidequest/docs/guides/squires/) -- An always-on agent that looks after the whole board
+- [Squire](/get-sidequest/docs/guides/squires/) -- An always-on agent that looks after the whole board and your goals
 - [Sagas](/get-sidequest/docs/guides/sagas/) -- Saved agent workflows that run on a schedule, a GitHub event, or a click
-- [Journals](/get-sidequest/docs/guides/journals/) -- Automatic notes that later quests read as memory
+- [Journals](/get-sidequest/docs/guides/journals/) -- Automatic notes that later quests read as memory, and how to correct them
 - [Sidequest CLI](/get-sidequest/docs/advanced/cli/) -- Drive the whole board from a terminal, for you, your scripts and your agents
-- [Phone Access](/get-sidequest/docs/guides/phone-access/) -- Answer, start and steer quests from your iPhone
+- [Phone Access](/get-sidequest/docs/guides/phone-access/) -- Steer quests, your squire, supervisors and Sagas from your iPhone
 - [Remote Machines](/get-sidequest/docs/advanced/remote-machines/) -- Run quests over ssh, in Docker, devpod.sh or Coder
 - [Keyboard Shortcuts](/get-sidequest/docs/reference/shortcuts/) -- Navigate Sidequest like a pro
 
 ## What changed recently
+
+New in 0.98:
+
+- **[One squire](/get-sidequest/docs/guides/squires/)** instead of several. Its window shows what needs you, its briefing and your goals, with a message box on every tab. If you had several, [the others are turned off and kept](/get-sidequest/docs/guides/squires/#if-you-had-several).
+- **[Goals](/get-sidequest/docs/guides/squires/#goals)**: what you want done, with a finish line. The squire works toward them, reports where each stands and tells you when it needs you.
+- **[Briefings](/get-sidequest/docs/guides/squires/#the-briefing)**: what the squire wants you to know, as slides with charts.
+- **[A new Journals window](/get-sidequest/docs/guides/journals/#the-journals-window)** puts every project's entries on one trail. [Replace an entry, give it an end date or put it in doubt](/get-sidequest/docs/guides/journals/#when-an-entry-stops-being-true), so agents stop relying on what is no longer true.
+- **[Squire and Supervisors on the phone](/get-sidequest/docs/guides/phone-access/#what-the-phone-can-do)**: read the briefing, approve or decline what the squire holds, and chat with either.
 
 New in 0.97:
 

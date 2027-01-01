@@ -1,13 +1,13 @@
 ---
 title: Sidequest CLI
-description: The sidequest and sidequest-journal command-line tools that agents (and you) use to drive the board, supervisors, squires, Sagas, projects, journals and settings.
+description: The sidequest and sidequest-journal command-line tools that agents (and you) use to drive the board, supervisors, your squire, Sagas, projects, journals and settings.
 ---
 
 Sidequest installs two command-line tools into `~/.sidequest/bin/` at every launch and puts that directory first on `PATH` inside every local quest, supervisor and squire session. Agents use them through the skills Sidequest writes to `~/.claude/skills/`; you can use them from any terminal.
 
 | Command | Needs the app running? | What it does |
 |---------|------------------------|--------------|
-| `sidequest` | Yes -- talks to the app over `~/.sidequest/sidequest.sock` | Everything the board does: quests, supervisors, squires, Sagas, projects, journal entries, settings, remotes, accounts, usage, routing rules, the Stop hook, disk cleanup |
+| `sidequest` | Yes -- talks to the app over `~/.sidequest/sidequest.sock` | Everything the board does: quests, supervisors, your squire and its goals, Sagas, projects, journal entries, settings, remotes, accounts, usage, routing rules, the Stop hook, disk cleanup |
 | `sidequest-journal` | No -- reads the journal files and index directly | Search and write journal entries |
 
 Add `~/.sidequest/bin` to your own `PATH` to call them by name outside a quest. A quest on a [remote machine](/get-sidequest/docs/advanced/remote-machines/) does not get it: Sidequest isn't installed there.
@@ -193,14 +193,16 @@ sidequest supervisor status | read [-n LINES] | send S ...
 
 A supervisor is created stopped. `--from` copies another's settings, prompts and reports-to, not its quests; other flags override the copy. A running one reads its agent, model, account, rules, ceiling and prompts only at start, so `update` refuses those while it runs: stop, update, start. A Claude Code supervisor moved to another account starts a new conversation. `--name`, `--auto-start` and `--reports-to` change at any time. `nudge` makes a running supervisor run its loop now. `delete` lists what still uses it (projects, open quests, supervisors that report to it, Sagas) and refuses unless `--force`. `status`, `read` and `send` work as they do for quests. See [Supervisors](/get-sidequest/docs/guides/supervisors/).
 
-### Squires
+### Squire
 
 ```
-sidequest squire list | show SQUIRE
+sidequest squire list | show [SQUIRE]
 sidequest squire create NAME [settings]
 sidequest squire update SQUIRE [--name NAME] [settings]
-sidequest squire start | stop | wake | delete SQUIRE
-sidequest squire status | read [-n LINES] | send SQUIRE ...
+sidequest squire start | stop | wake [SQUIRE]
+sidequest squire use | delete SQUIRE
+sidequest squire status [SQUIRE] | read [SQUIRE] [-n LINES] | send SQUIRE ...
+sidequest squire data [quests_finished_per_day | saga_runs_per_day]
 ```
 
 | Setting | Notes |
@@ -211,7 +213,23 @@ sidequest squire status | read [-n LINES] | send SQUIRE ...
 | `--quests`, `--supervisors`, `--sagas off\|look\|ask\|act` | What it may do in each area. Default `ask`; `act` changes things [without asking you](/get-sidequest/docs/guides/squires/#what-it-can-do-without-asking) |
 | `--agent`, `--model`, `--account` / `--no-account` | As for supervisors. Change them while it is off |
 
-A squire is created off. `wake` starts a pass now. `status`, `read` and `send` work as they do for quests, but `send` has no `--interrupt`. `show` lists its open requests; you answer those in the Squires window, not here. See [Squires](/get-sidequest/docs/guides/squires/).
+You have one squire; where `SQUIRE` is optional, leaving it out means that one. It is created off. See [Squire](/get-sidequest/docs/guides/squires/).
+
+- `list` also shows [earlier squires](/get-sidequest/docs/guides/squires/#if-you-had-several); `use` swaps one in.
+- `show` prints its duties, goals, briefing and open requests. Answer requests in the Squire window or on a paired phone, not here.
+- `wake` starts a pass now.
+- `status`, `read` and `send` work as they do for quests, but `send` has no `--interrupt`.
+- `data` lists the numbers Sidequest counts for briefings, or prints one by day.
+- `delete` keeps your goals.
+
+```
+sidequest squire goal list
+sidequest squire goal add TITLE --done-when TEXT [--due YYYY-MM-DD]
+sidequest squire goal edit GOAL [--title TEXT] [--done-when TEXT] [--due DATE | --no-due]
+sidequest squire goal pause | resume | finish | delete GOAL
+```
+
+A [goal](/get-sidequest/docs/guides/squires/#goals) is its id, the id's first 4+ characters, or its title in any case. `resume` also opens a finished goal again. `delete` removes its progress log too.
 
 ### Sagas
 
@@ -273,6 +291,8 @@ sidequest workspace remove W [--dry-run] [--force]
 ```
 sidequest journal list [-p PROJECT] [--source auto|manual|agent] [--limit N]
 sidequest journal read | delete ENTRY
+sidequest journal doubt ENTRY --reason TEXT
+sidequest journal expire ENTRY (--on YYYY-MM-DD | --never)
 sidequest journal rename ENTRY NAME
 sidequest journal commit ENTRY --to DIR
 sidequest journal chronicle [QUEST]
@@ -280,7 +300,17 @@ sidequest journal retention list [--older-than DAYS] | keep PATH | retire PATH
 sidequest journal dir show | set DIR | set --default | remove DIR
 ```
 
-An entry is its file name, with or without `.md`, or its path. `chronicle` runs the Chronicler on a quest's conversation (up to three minutes) and exits `1` if it found nothing worth recording. `commit --to` takes an existing directory relative to the project's own checkout and commits only that file, without pushing. `retention list` defaults to 90 days across every project. These verbs need the app running; to search and write, use [`sidequest-journal`](#sidequest-journal). See [Journals](/get-sidequest/docs/guides/journals/).
+An entry is its file name, with or without `.md`, or its path.
+
+- `list` and `read` mark entries that were replaced, have ended or are in doubt (`read` on stderr).
+- `doubt` says why an entry may be wrong. Agents still find it, with the reason, until someone corrects or keeps it.
+- `expire` sets the last day an entry holds, after which agents stop finding it. `--never` clears the date.
+- `delete` removes one file. Deleting the newest version of an entry brings back the one it replaced; deleting one between two versions is refused.
+- `commit --to` takes an existing directory relative to the project's own checkout and commits only that file, without pushing. It refuses an entry that was replaced.
+- `chronicle` runs the Chronicler on a quest's conversation (up to three minutes) and exits `1` if it found nothing worth recording.
+- `retention list` defaults to 90 days across every project. `keep` also clears a doubt and a past end date. `retire` also retires the entry's older versions.
+
+`doubt` and `expire` can't mark a file in a directory you committed entries into; [replace it](#write) instead. These verbs need the app running; to search and write, use [`sidequest-journal`](#sidequest-journal). See [Journals](/get-sidequest/docs/guides/journals/).
 
 ### Settings
 
@@ -317,7 +347,7 @@ sidequest account rename ACCOUNT NAME
 sidequest account default ACCOUNT | --clear AGENT
 ```
 
-`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `default` makes the profile its agent's default for new quests, supervisors and squires, as **Default profiles** in Settings does; `--clear` leaves the agent on its main account, and `list` marks each default. Existing ones keep their profile. `delete` removes the profile's directory, credentials and conversations; its quests, projects, supervisors and squires fall back to the main account. It is refused while a running supervisor or squire uses the profile.
+`add` makes a Claude Code profile unless `--agent` says otherwise. Signing in is interactive, so `login` prints the command to run in a terminal; `status` then asks the agent's CLI whether the profile is signed in (and, for Claude Code and Antigravity CLI, as whom) and records it. `rename` changes only the name: sign-in, conversations and the quests and projects using the profile stay, but scripts that pass the old name to `--account` need the new one or the id. `default` makes a new quest, supervisor or squire on that agent use the profile, as **Default profiles** in Settings does; `--clear` leaves the agent on its main account, and `list` marks each default. Existing ones keep their profile. `delete` removes the profile's directory, credentials and conversations; its quests, projects, supervisors and squire fall back to the main account. It is refused while a running supervisor or squire uses the profile.
 
 ### Usage, routing rules and the Stop hook
 
@@ -358,7 +388,7 @@ A supervisor's session has `SIDEQUEST_SUPERVISOR_ID` set, and the app keeps ever
 
 ### Inside a squire's session
 
-A squire's session has `SIDEQUEST_SQUIRE_ID` set, and the app holds every command from it to [what you allow](/get-sidequest/docs/guides/squires/#what-it-may-do). A change that needs your approval exits `7`: it is held, not run, and Sidequest runs it if you approve. `sidequest squire tell TEXT` leaves you a message or question. Like a supervisor's limits, these guard against slips; they are not a sandbox.
+A squire's session has `SIDEQUEST_SQUIRE_ID` set, and the app holds every command from it to [what you allow](/get-sidequest/docs/guides/squires/#what-it-may-do). A change that needs your approval exits `7`: it is held, not run, and Sidequest runs it if you approve. `sidequest squire tell TEXT` leaves you a message or question, `squire brief` writes the [briefing](/get-sidequest/docs/guides/squires/#the-briefing), and `squire goal report` says where a goal stands. Adding, editing, pausing, resuming or finishing a goal always waits for your approval; deleting one is refused. Like a supervisor's limits, these guard against slips; they are not a sandbox.
 
 ### How agents use it
 
@@ -387,12 +417,13 @@ EOF
 
 ## `sidequest-journal`
 
-A standalone binary that reads Sidequest's database read-only and the journal files on disk, so it works whether or not the app is open. To list, read, rename, delete, commit or retire entries, use [`sidequest journal`](#journal-entries) instead.
+A standalone binary that reads Sidequest's database read-only and the journal files on disk, so it works whether or not the app is open. To list, read, rename, delete, doubt, expire, commit or retire entries, use [`sidequest journal`](#journal-entries) instead.
 
 ```
 sidequest-journal search --terms a,b [--projects x,y | --all-projects]
                          [--source auto|manual|agent] [--limit N] [--json]
-sidequest-journal write --title "..." --summary "..." [--tags a,b] [--project name] < body.md
+sidequest-journal write --title "..." --summary "..." [--tags a,b] [--project name]
+                        [--supersedes PATH|ID] [--expires YYYY-MM-DD] < body.md
 sidequest-journal roots [--project name]
 sidequest-journal reindex
 ```
@@ -401,7 +432,7 @@ Exit codes: `0` results, `1` no results (normal), `2` usage error, `3` index or 
 
 ### `search`
 
-Terms are OR-matched by prefix and ranked with title and tag hits first; at most two hits per quest. The project is inferred from the working directory -- a `~/.sidequest/worktrees/<id>` path maps to its quest's project, any other path to the longest registered project path containing it. Use `--projects` or `--all-projects` for cross-repo questions. Each text hit prints the date, project, title and tags, then the summary and the file path on indented lines; `--json` prints one object per line. The default limit is 10.
+Terms are OR-matched by prefix and ranked with title and tag hits first; at most two hits per quest. Entries that were replaced or have ended are left out; one in doubt shows the reason. The project is inferred from the working directory -- a `~/.sidequest/worktrees/<id>` path maps to its quest's project, any other path to the longest registered project path containing it. Use `--projects` or `--all-projects` for cross-repo questions. Each text hit prints the date, project, title and tags, then the summary and the file path on indented lines; `--json` prints one object per line. The default limit is 10.
 
 ```bash
 sidequest-journal search --terms hydration,ssr
@@ -411,6 +442,9 @@ sidequest-journal search --terms patch,download --all-projects --json --limit 5
 ### `write`
 
 Reads a markdown body from stdin and writes an entry with `source: agent` into the project's journal directory, printing its path. When run inside a quest worktree the entry records the quest id.
+
+- `--supersedes` names the entry this one replaces, by path or id; searches stop returning the old one. The new entry goes to the old one's project unless `--project` says otherwise. Only the newest version can be replaced: otherwise nothing is written, and the error names the newest.
+- `--expires` is the last day the entry holds, today or later.
 
 ```bash
 cat <<'EOF' | sidequest-journal write \
@@ -432,7 +466,7 @@ EOF
 
 ### How agents use it
 
-The `sidequest-journal` skill tells Claude Code to search before any deep investigation, to treat entries as leads and check their dates against the code, and to **write** only when it learned something hard to find that a reader could not get from the code: a non-obvious cause, a trap, a decision and its reason -- not routine changes. See [Journals](/get-sidequest/docs/guides/journals/).
+The `sidequest-journal` skill tells Claude Code to search before any deep investigation, to treat entries as leads and check their dates against the code, and to **write** only when it learned something hard to find that a reader could not get from the code: a non-obvious cause, a trap, a decision and its reason -- not routine changes. When an entry is wrong, it tells Claude Code to replace it, or to mark it in doubt when it doesn't know what is true now. See [Journals](/get-sidequest/docs/guides/journals/).
 
 ## Startup context
 

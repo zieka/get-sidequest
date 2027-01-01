@@ -1,13 +1,15 @@
 ---
-title: Squires
-description: Run an always-on agent that looks after your whole board, and decide what it may do with and without asking you.
+title: Squire
+description: Run one always-on agent that looks after your whole board and works toward your goals, and decide what it may do with and without asking you.
 ---
 
-A **squire** is an always-on agent that looks after the board for you. You write its duties, choose what wakes it and choose what it may do. For example: "Each morning, tell me what finished overnight and what is stuck."
+Your **squire** is an always-on agent that looks after the board for you. You write its duties, give it goals, choose what wakes it and choose what it may do. It tells you what matters in a briefing, and answers when you write to it. For example: "Each morning, tell me what finished overnight and what is stuck."
 
-A squire is not a [supervisor](/get-sidequest/docs/guides/supervisors/). A supervisor tends the quests you hand it and answers their prompts. A squire has no quests of its own: it sees every quest, supervisor and Saga you let it see, and does what its duties say.
+A squire is not a [supervisor](/get-sidequest/docs/guides/supervisors/). A supervisor tends the quests you hand it and answers their prompts. The squire has no quests of its own: it sees every quest, supervisor and Saga you let it see, and does what its duties and goals say.
 
 It runs on this machine, in its own tmux session, with your agent CLI and your plan. Sidequest wakes it only while the app is open and the machine is awake. Quitting Sidequest doesn't stop a pass under way; turning the squire off does.
+
+You have one squire. 0.96 and 0.97 allowed several; see [If you had several](#if-you-had-several).
 
 :::caution[A squire's access settings are not a sandbox]
 They cover its `sidequest` commands only. A squire runs with permission prompts off and a full shell, so whatever you set, it could edit files, run `gh` or use anything else your account can. Even for `sidequest` commands they guard against slips: a squire that tried could get around them, including what always asks. See [What it can do without asking](#what-it-can-do-without-asking).
@@ -15,14 +17,12 @@ They cover its `sidequest` commands only. A squire runs with permission prompts 
 
 ## Setting one up
 
-Click the **shield** in the bottom bar, after Supervisors, to open **Squires**.
+Click the **shield** in the bottom bar, after Supervisors, to open **Squire**.
 
 1. Click **New squire** and name it.
 2. Under **Settings**, write its **Duties** in your own words.
 3. Check **What it may do**. Every area starts on **Ask first**.
-4. Turn on its switch.
-
-You can have several; each has its own duties, settings and conversation. The **Session** tab shows its terminal, where you can type to it. **Wake now** starts a pass at once.
+4. Click **Start**, or write to it: a message turns it on.
 
 | Setting | Default | Description |
 |---------|---------|-------------|
@@ -31,11 +31,55 @@ You can have several; each has its own duties, settings and conversation. The **
 | **What it may do** | **Ask first** for quests, supervisors and Sagas | See [What it may do](#what-it-may-do) |
 | **Runs on** | Claude Code, its default model and account | Claude Code, Codex CLI, Copilot CLI or OpenCode. Turn the squire off to change these |
 | **Appearance** | Questkeeper | The same characters supervisors use |
-| **Delete squire** | | Removes its session, duties and requests. Quests it made stay |
+| **Earlier squires** | | Only if you [had several](#if-you-had-several) |
+| **Delete** | | Removes its session, duties, requests and briefings. Your goals and the quests it made stay |
+
+## The Squire window
+
+Always in sight: its name, whether it is **On**, when it last woke, when it next checks in, and a count of your open goals by state. Click the count to go to them.
+
+- **Overview**:
+  - **Needs you** -- commands waiting for your approval, its messages and questions, goals that wait for you, and why it is stuck when it is. Several show as one line each; open one to read all of it and answer.
+  - [**Briefing**](#the-briefing) -- what it wants you to know, with your [goals](#goals).
+- **Chat** -- its live session, where you can also type to it.
+- **Settings** -- the table above.
+
+**Wake now** starts a pass at once. The message box at the bottom is there on every tab; press **/** to get to it. What you send goes into the squire's session, and **Chat** opens to show the answer.
+
+An orange dot on the shield means something needs you or the squire is stuck.
+
+## The briefing
+
+The squire writes the briefing for the next time you look, so it notifies nobody. It is a set of slides: words, words with a chart, or one goal. Turn them with the buttons, or with **←** and **→** after a click on one; **Page** shows them all at once. Small news can be plain text on one page.
+
+- A goal's slide shows the goal as it is now. The last page lists the goals without a slide, starting with those that need you, are blocked or are late.
+- The line above says how old the slide is. "Written 2d ago, checked 3h ago" means the squire has since confirmed the briefing or removed a slide.
+- A briefing neither written nor checked for a day (or two check-ins, if that is longer) counts as old: you see its words and age, but no charts.
+- **Earlier briefings** open below, to read only. The last 20 are kept, the current one included.
+
+Each chart says where its numbers come from. **Counted by Sidequest** means quests finished per day, or Saga runs that succeeded or failed per day, for up to 14 days ending yesterday. **Reported by** your squire means it supplied them, with a link to its source. Sidequest doesn't check those, nor numbers in sentences. **Show the numbers** turns a chart into a table.
+
+## Goals
+
+A goal is something you want done: a title, a finish line under **Done when**, and a due date if you want one. Click **Add goal** on the briefing's last page. At each wake the squire takes the open ones a step further and reports what changed.
+
+| State | Means |
+|-------|-------|
+| **New** | The squire takes it up at its next wake |
+| **On track** | It is moving |
+| **Blocked** | Something other than you is in its way |
+| **Needs you** | It can't go on until you do something. You are notified; **Reply** starts a message about it |
+| **Done, it says** | The squire says the finish line is reached. **Finish goal** confirms it; **Not done yet** sends it back |
+
+A goal is late from the day after it was due, unless the squire says it is done.
+
+Its menu has **Edit**, **Pause**, **Finish goal** and **Delete goal**. Finishing keeps its progress log; deleting removes it. Whatever its access, the squire needs [your approval](#what-always-asks) to change a goal, and only you can delete one.
+
+Goals give the squire no new permissions, and changing one doesn't wake it. They are yours, so they stay when you delete or replace the squire.
 
 ## When it wakes
 
-Sidequest wakes a squire for one pass over its duties; then it ends its turn. Each wake is a turn on your plan.
+Sidequest wakes the squire for one pass over its duties and goals; then it ends its turn. Each wake is a turn on your plan.
 
 | Wakes on | Default |
 |----------|---------|
@@ -47,7 +91,7 @@ Sidequest wakes a squire for one pass over its duties; then it ends its turn. Ea
 
 Events wake it at most every 5 minutes, so a burst is one pass. After a machine sleeps through several check-ins, it owes one. A wake waits while the squire is working, or while text you typed sits unsent in its prompt.
 
-Sidequest restarts a session that ends, more slowly each time if it keeps ending within 10 minutes. When a squire is on but can't work, it is marked **Stuck** with the reason, such as a sign-in or menu it can't pass, or a usage limit. What it missed is in its next pass.
+Sidequest restarts a session that ends, more slowly each time if it keeps ending within 10 minutes. When the squire is on but can't work, it is marked **Stuck** with the reason under **Needs you**, such as a sign-in or menu it can't pass, or a usage limit. What it missed is in its next pass.
 
 ## What it may do
 
@@ -65,7 +109,7 @@ Set separately for **Quests**, **Supervisors** and **Sagas**:
 At **any** setting:
 
 - Use its shell: read and edit files, run `git` and `gh`, and reach the network, with no permission prompt. With [Chrome Browser Tools](/get-sidequest/docs/guides/settings/#claude-code) on, a Claude Code squire can also drive your browser.
-- Search journals and add entries, with `sidequest-journal`.
+- Search journals and add entries, including ones that [replace a wrong entry](/get-sidequest/docs/guides/journals/#when-an-entry-stops-being-true), with `sidequest-journal`.
 
 At any setting but **Off**:
 
@@ -90,14 +134,15 @@ Even with **On its own**, these wait for your approval:
 - Removing an attachment or a worktree
 - Anything with `--force`
 - Completing a quest when Quest Retention is **Disabled (delete immediately)**
+- Adding, editing, pausing, resuming or finishing a [goal](#goals)
 
 ### What Sidequest refuses
 
-At any setting, Sidequest refuses a squire's `sidequest` commands to change projects, workspaces, settings, accounts, remote machines, storage, routing rules, the Stop hook, existing journal entries or squires, itself included.
+At any setting, Sidequest refuses a squire's `sidequest` commands to delete a goal, or to change projects, workspaces, settings, accounts, remote machines, storage, routing rules, the Stop hook, existing journal entries or squires, itself included.
 
 ## Answering its requests
 
-With **Ask first**, Sidequest holds the command instead of running it, notifies you and lists it under the squire's **Requests** tab. An orange dot on the shield means a request is waiting or a squire is stuck.
+With **Ask first**, Sidequest holds the command instead of running it, notifies you and lists it under **Needs you**.
 
 - **Approve and run** runs the command shown, on the quest, supervisor or Saga it named when it asked. **Everything it sends** shows the full text. Some things are read only when it runs: a file to attach, a GitHub issue a new quest is made from, and a Saga draft it publishes or runs.
 - **Decline** drops it. You can add a note either way.
@@ -105,18 +150,26 @@ With **Ask first**, Sidequest holds the command instead of running it, notifies 
 
 The squire hears the outcome on its next pass. Picking an option in a menu can't wait for approval, since another question may be on screen by then, so with **Ask first** it asks you to answer that menu yourself.
 
-A squire can have 20 requests waiting. Answered ones are kept for 14 days. You answer in the Squires window, not from the CLI or the phone app.
+It can have 20 requests waiting. Answered ones are kept for 14 days. You answer in the Squire window or on a [paired phone](/get-sidequest/docs/guides/phone-access/#what-the-phone-can-do), not from the CLI.
+
+## If you had several
+
+Updating to 0.98 keeps one squire: the one that was on; of several, the last to wake; if none ever woke, the oldest. The others are turned off and keep everything they had, unanswered requests included.
+
+**Settings > Earlier squires** lists them. **Use instead** swaps one in; the squire it replaces is turned off and kept there in turn. To answer an earlier squire's requests, use it first. **Delete** removes one for good.
 
 ## From a terminal
 
 ```bash
 sidequest squire create Pip --check-in 60 --duties 'Tell me what is stuck.'
 sidequest squire update Pip --quests act --sagas look
-sidequest squire start Pip
+sidequest squire start
+sidequest squire goal add 'Get v2 released' --done-when 'It is in a public release' --due 2027-01-15
+sidequest squire show                     # settings, goals, briefing and open requests
 sidequest squire send Pip 'Skip the docs repo this week.'
 ```
 
-See the [CLI reference](/get-sidequest/docs/advanced/cli/#squires).
+See the [CLI reference](/get-sidequest/docs/advanced/cli/#squire).
 
 ## Tips
 

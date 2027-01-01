@@ -7,14 +7,14 @@ Everything Sidequest stores lives on your machine, except the checkout and attac
 
 ## The database
 
-Quests, projects, workspaces, supervisors, squires and their requests, Sagas and their runs, remote machines, settings and profiles live in a SQLite database:
+Quests, projects, workspaces, supervisors, your squire with its requests and briefings, your goals, Sagas and their runs, remote machines, settings and profiles live in a SQLite database:
 
 | Platform | Path |
 |----------|------|
 | macOS | `~/Library/Application Support/com.sidequest.app/sidequest.db` |
 | Linux | `~/.config/com.sidequest.app/sidequest.db` |
 
-Supervisors and squires act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced/cli/), so they don't need `sqlite3`.
+Supervisors and your squire act on it through the [`sidequest` CLI](/get-sidequest/docs/advanced/cli/), so they don't need `sqlite3`.
 
 ## `~/.sidequest/`
 
@@ -62,7 +62,7 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 | Saga triggers (schedules, pull requests, issues) | Every minute |
 | Saga run sweep | At launch, then every 15 seconds |
 | Supervisor heartbeat (Codex, Copilot, OpenCode) | After a supervisor sits idle for a minute |
-| Squires (restart, wake) | Every 15 seconds; see [when one wakes](/get-sidequest/docs/guides/squires/#when-it-wakes) |
+| Squire (restart, wake) | Every 15 seconds; see [when one wakes](/get-sidequest/docs/guides/squires/#when-it-wakes) |
 | [Complete on merge](/get-sidequest/docs/guides/github/#complete-quests-on-merge), for projects with it on | Every 3 minutes |
 | Remote transcript copy | Every 15 seconds per remote quest |
 | Journal sweep (Chronicler) and journal retention | At launch, then every 5 minutes |
@@ -76,5 +76,5 @@ Every session Sidequest creates is named with an `sq-` prefix: `sq-<quest-id>`, 
 ## Backing up and moving machines
 
 - **Export Settings** (bottom of the Settings sidebar) captures preferences but not quests.
-- Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors, squires and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
+- Copy the database file and `~/.sidequest/journal/` to keep quests, supervisors, your squire, goals and journals. Worktrees are ordinary git worktrees; their branches are already in your repositories.
 - Profiles contain credentials; treat `~/.sidequest/profiles/` like `~/.claude`, `~/.sidequest/codex-profiles/` like `~/.codex`, and `~/.sidequest/antigravity-profiles/` likewise: an Antigravity profile keeps its sign-in in a file there, not in the system keychain.

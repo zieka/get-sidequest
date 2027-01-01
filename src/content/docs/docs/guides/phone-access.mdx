@@ -1,20 +1,30 @@
 ---
 title: Phone Access
-description: Pair Sidequest Trinket, the iPhone companion, with your desktop to answer, start and steer quests from your phone.
+description: Pair Sidequest Trinket, the iPhone companion, with your desktop to steer quests, your squire, supervisors and Sagas from your phone.
 ---
 
 **Phone access** shares your desktop board with your own iPhone. The phone runs **Sidequest Trinket**, the iPhone companion. It talks to the desktop over a private HTTPS address; your quests, sessions and database stay on the desktop.
 
 :::note
-Sidequest Trinket is not generally available yet. The desktop side ships in 0.87. For help with the app itself, see [Sidequest Trinket support](/get-sidequest/trinket/support/).
+Sidequest Trinket is not generally available yet. The desktop side ships in 0.87; Squire and Supervisors need 0.98. For help with the app itself, see [Sidequest Trinket support](/get-sidequest/trinket/support/).
 :::
 
 ## What the phone can do
 
-- **Quest Log.** Opens on **Waiting on you**: the quests across every project that need an answer. Below it, search projects, or show only your favorite projects; the toggle starts from the desktop sidebar's filter. Only active and backlog quests are listed.
+The app opens on **Squire**. Badges count the quests waiting on you and what your squire needs.
+
+- **Squire.** Read your [squire](/get-sidequest/docs/guides/squires/)'s briefing and goals, and answer what is under **Needs you**: approve or decline a command it holds, after seeing all of it, or reply to a message. Write to it at the bottom; that turns it on if it is off. Create it, change its settings and edit goals on the desktop.
+- **Supervisors.** See what each [supervisor](/get-sidequest/docs/guides/supervisors/) is working on and what is up next, start a stopped one, and chat with a running one.
+- **Quests.** The Quest Log starts with **Waiting on you**: the quests across every project that need an answer. Below it, search projects, or show only your favorite projects; the toggle starts from the desktop sidebar's filter. Only active and backlog quests are listed.
 - **Answer a quest.** Read the conversation, watch the live terminal, then send a reply or pick an option from the agent's menu.
 - **Start a quest.** Write a prompt, and optionally pick the agent, model, effort and supervisor under **Options**. Start it now (a supervised project queues it for its supervisor) or add it to the backlog. Move quests between Active and Backlog.
-- **Sagas.** Grouped by how they start, as on the desktop. Run a Saga that starts by hand, filling in its inputs, and switch schedule and event triggers on or off.
+- **Sagas.** Grouped by how they start, with their covers and last runs, as on the desktop. Search them, run a Saga that starts by hand, filling in its inputs, and switch schedule and event triggers on or off.
+
+A chat shows the conversation for a squire or supervisor on Claude Code, and the terminal screen for other agents. When one has a menu open on its screen, answer it on the desktop.
+
+:::caution
+Pair only devices you trust. A paired phone can approve commands your squire holds, and write to your squire and supervisors, which run with a full shell and no permission prompts.
+:::
 
 ## Pair a phone
 
@@ -70,4 +80,4 @@ On macOS, set **Settings > General > Keep Awake** (also on the pairing card) to 
 
 ## Team hosts
 
-Trinket can also sign in to a [team host](/get-sidequest/docs/advanced/team-host/) with your organization's account instead of a pairing code. A team host has no Sagas and no **Options** (quests start with the project's settings), and its quests can move to Active but not back to Backlog.
+Trinket can also sign in to a [team host](/get-sidequest/docs/advanced/team-host/) with your organization's account instead of a pairing code. A team host has no squire, supervisors, Sagas or **Options** (quests start with the project's settings), and its quests can move to Active but not back to Backlog.
