@@ -7,13 +7,13 @@ Tauri bridge and renders real components in a plain browser.
 
 ## One-time setup
 
-1. Check out Sidequest commit `05fc6d28` (v0.97.0), then copy `ui-harness/*` from this directory
+1. Check out Sidequest commit `03bd9763` (v0.98.0), then copy `ui-harness/*` from this directory
    into `<sidequest-repo>/tools/ui-harness/`.
 2. In the Sidequest repo: `bun install`.
 
 ## Capture
 
-`journals.png` and `active-quests.png` were last captured at v0.88.0 (`85751f88`); 0.89–0.97 didn't change them. `supervisor.png` was recaptured at v0.97.0; `sidequest.png` (hero), the only one with the bottom bar, at v0.96.0; `quest-board.png` at v0.94.0; `terminal.png` and `create-quest.png` at v0.91.0; `sagas.png` at v0.95.0. The fixtures have since gained account profiles, so a new `create-quest.png` also shows **Account profile**.
+`active-quests.png` was last captured at v0.88.0 (`85751f88`); 0.89–0.98 didn't change it. `journals.png` was recaptured at v0.98.0; `supervisor.png` at v0.97.0; `sidequest.png` (hero), the only one with the bottom bar, at v0.96.0; `quest-board.png` at v0.94.0; `terminal.png` and `create-quest.png` at v0.91.0; `sagas.png` at v0.95.0. The fixtures have since gained account profiles, so a new `create-quest.png` also shows **Account profile**.
 
 ```bash
 cd <sidequest-repo>

@@ -48,7 +48,7 @@ Several features read Claude Code's transcripts or rely on its hooks, so they ap
 
 **Resume** works for Claude Code and Codex. When a Worktree or Review quest restarts without its tmux session (after **Restart Session**, a reboot, or starting a backlog quest that kept its worktree), Claude Code resumes the quest's own conversation and runs `/recap`, so the terminal opens on a summary of where it left off (an [Interrupted](/get-sidequest/docs/getting-started/first-quest/#recovering-after-a-crash-or-reboot) quest is told to continue its cut-off turn instead); Codex runs `codex resume --last` in the worktree. Either resumes only if it was also the agent of the quest's last run there. Other agents start fresh with the prompt.
 
-Council briefings, journals, handoffs, the router and (as a fallback) branch naming use the `claude` binary themselves, so keep Claude Code installed even if your quests run on another agent. [Supervisors](/get-sidequest/docs/guides/supervisors/) and [squires](/get-sidequest/docs/guides/squires/) can run on Claude Code, Codex, Copilot or OpenCode.
+Council briefings, journals, handoffs, the router and (as a fallback) branch naming use the `claude` binary themselves, so keep Claude Code installed even if your quests run on another agent. [Supervisors](/get-sidequest/docs/guides/supervisors/) and your [squire](/get-sidequest/docs/guides/squires/) can run on Claude Code, Codex, Copilot or OpenCode.
 
 ## Choosing the agent
 
@@ -87,7 +87,7 @@ Sidequest never does this by itself, and supervisors are told to leave it to you
 | **Bypass Permissions in Home** | Only shown when Auto Mode is on. Home quests get `--dangerously-skip-permissions` because the classifier escalates constantly outside a repo |
 | **Start in plan mode** (per quest) | `--permission-mode plan` |
 
-Claude Code supervisors and squires always run with `--dangerously-skip-permissions`.
+On Claude Code, supervisors and your squire always run with `--dangerously-skip-permissions`.
 
 ## Models and effort
 
@@ -154,7 +154,7 @@ A copied settings file leaves out whatever would sign the profile in to your mai
 2. Pick the agent (**Claude Code**, **Codex CLI** or **Antigravity CLI**), type a name in **Profile name** and click **Add profile**
 3. A **Log in** dialog opens with an embedded terminal running `claude auth login`, `codex login` or `agy login` for that directory. Follow the sign-in instructions there and click **Done**
 
-Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests, projects, supervisors and squires using it fall back to the main account. It is refused while a running supervisor or squire uses the profile.
+Each profile row shows its agent and the signed-in email and plan (a Codex profile shows **ChatGPT** or **Signed in**), or **Not signed in**, with **Log in** / **Switch account**, **Refresh** and **Delete** buttons. Deleting a profile removes its directory, including that account's conversation history; quests, projects, supervisors and a squire using it fall back to the main account. It is refused while a running supervisor or squire uses the profile.
 
 To rename a profile, hover or focus its name and click the pencil; **Enter** saves, **Escape** cancels. Only the name changes: the directory keeps its first name, so the sign-in, conversations and the quests and projects using the profile are untouched.
 
@@ -162,9 +162,9 @@ To rename a profile, hover or focus its name and click the pencil; **Enter** sav
 
 - **Per quest**: once the selected agent has a profile, Create Quest and Edit Quest show an **Account profile** select with **Main account** (your ambient `~/.claude` or `~/.codex`, or `agy`'s own sign-in) and that agent's profiles. It can be changed while the quest is in Backlog; a quest moved to another account starts a fresh conversation, because the old one lives in the first account's directory.
 - **Per project**: Project Settings > **Default account profile** picks a profile of any of the three agents. New quests use it when they run that profile's agent.
-- **Per agent**: under the profile list, **Default profiles** picks one profile for each agent that has any, or **Main account** for none. New quests, supervisors and squires on that agent start on it unless their project's default runs the same agent. Existing quests and supervisors keep theirs.
+- **Per agent**: under the profile list, **Default profiles** picks one profile for each agent that has any, or **Main account** for none. A new quest, supervisor or squire on that agent starts on it unless its project's default runs the same agent. Existing quests and supervisors keep theirs.
 - **Per supervisor**: a Claude Code or Codex supervisor's rules have an **Account profile** select. See [Supervisors](/get-sidequest/docs/guides/supervisors/#rules).
-- **Per squire**: under **Runs on** in its settings. See [Squires](/get-sidequest/docs/guides/squires/#setting-one-up).
+- **For your squire**: under **Runs on** in its settings. See [Squire](/get-sidequest/docs/guides/squires/#setting-one-up).
 - **Per Saga step**: **Account profile** in a Quest step's [Advanced settings](/get-sidequest/docs/guides/sagas/#account-profiles).
 - When a Claude Code quest on this machine is signed out, Sidequest opens the **Log in** dialog for its account, the main account included. See [Reading the cards](/get-sidequest/docs/getting-started/first-quest/#reading-the-cards).
 - The terminal header shows the profile name while a quest runs on one, and the deprecated Usage Dashboard includes every Claude Code profile's transcripts.

@@ -34,7 +34,7 @@ export default defineConfig({
             { label: 'Quest Types', slug: 'docs/guides/quest-types' },
             { label: 'Agents and Models', slug: 'docs/guides/agents-and-models' },
             { label: 'Supervisors', slug: 'docs/guides/supervisors' },
-            { label: 'Squires', slug: 'docs/guides/squires' },
+            { label: 'Squire', slug: 'docs/guides/squires' },
             { label: 'Journals', slug: 'docs/guides/journals' },
             { label: 'Handoffs', slug: 'docs/guides/handoffs' },
             { label: 'Council', slug: 'docs/guides/council' },
